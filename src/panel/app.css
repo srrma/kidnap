@@ -1,0 +1,825 @@
+/*
+ * Layout and components.
+ *
+ * The panel is a narrow utility surface, so it is one column with a fixed
+ * control strip and a scrolling list. Nothing animates except a hover or a
+ * state change. Nothing loops, nothing pulses, nothing enters on scroll: a
+ * panel that moves at you while you are reading a list of URLs is wrong.
+ */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 13px / 1.45 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--r-input);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+#app {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  height: 100vh;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+/*
+ * The bar holds a title, a count and up to six controls. Laid out in a row that
+ * is wider than a 320px panel, and #app is a grid whose items default to
+ * min-width: auto, so it dragged the whole document sideways and the panel
+ * scrolled horizontally. The items shrink and the row wraps instead, which
+ * keeps the controls at their target size rather than shrinking them to fit.
+ */
+.bar,
+.selection {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+.bar > *,
+.selection > * {
+  min-width: 0;
+}
+
+/* Below this the title, the count and six controls cannot share one line, so
+   the count moves under them rather than pushing the bar past the edge. */
+@media (width <= 380px) {
+  .bar > .count {
+    order: 10;
+    flex-basis: 100%;
+  }
+}
+
+.bar-title {
+  font-weight: 600;
+  margin: 0;
+  font-size: 13px;
+}
+
+.count {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.spacer {
+  flex: 1;
+}
+
+/*
+ * 44px is the minimum target, not the visual size. The glyph is set small on
+ * purpose: a bar of five large squares reads as a toolbar and pushes the count
+ * and the title out of a narrow panel. The target is grown back with an
+ * overlay instead of with padding, so the control stays compact and the whole
+ * square stays clickable.
+ */
+.icon-button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-input);
+  border: 1px solid transparent;
+  color: var(--text-muted);
+}
+
+.icon-button::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+.icon-button:hover {
+  background: var(--surface-raised);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+/* An armed tool stays visibly armed, so the page is not being watched by
+   something the panel has quietly forgotten about. */
+.icon-button-on,
+.icon-button-on:hover {
+  background: var(--surface-raised);
+  border-color: var(--text);
+  color: var(--text);
+}
+
+.icon-button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.row-pick {
+  background: var(--surface-raised);
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+/*
+ * The strip scrolls sideways on a narrow panel, and the fade on its right edge
+ * is the only thing that says so. Without it the last tab looked cut off by a
+ * layout bug rather than by being scrollable.
+ */
+.filters {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+
+.filters::after {
+  content: "";
+  position: sticky;
+  right: 0;
+  flex: none;
+  width: 24px;
+  margin-left: -24px;
+  background: linear-gradient(to right, transparent, var(--surface));
+  pointer-events: none;
+}
+
+/*
+ * Behind the tabs, not over them. The fade is a positioned pseudo-element and
+ * the tabs were static, so it painted on top: a selected tab scrolled under it
+ * put white text on a gradient running from the accent fill to the surface.
+ * The tabs are lifted above it instead.
+ */
+.tab {
+  position: relative;
+  z-index: 1;
+  scroll-snap-align: end;
+}
+
+.filters::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  white-space: nowrap;
+  min-height: 28px;
+}
+
+/*
+ * 28px is the visual size of a strip that has to stay compact in a narrow
+ * panel. The target is grown back to 44px with the same overlay the icon
+ * buttons use, so the whole square is tappable without the strip growing.
+ */
+.tab::after {
+  content: "";
+  position: absolute;
+  inset: -8px -6px;
+}
+
+.tab:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.tab[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+/*
+ * A step down in weight rather than a step down in opacity. Opacity composites
+ * toward whatever is behind it, so the same value passes in one state and
+ * fails in another. Both themes pass at full strength against the text-faint
+ * step, and the selected tab inherits on-accent, which passes against the
+ * accent.
+ */
+.tab-count {
+  color: var(--text-faint);
+  margin-left: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tab[aria-pressed="true"] .tab-count {
+  color: var(--on-accent);
+}
+
+.list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Flex rather than grid, because the leading checkbox is present only in
+   selection mode and a four column grid would misalign when it is absent. */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  border-left: 3px solid transparent;
+
+  /*
+   * Off-screen rows are not painted. A tab can hold two thousand of them and
+   * laying them all out on every detection costs more than the list is worth.
+   * The intrinsic size keeps the scrollbar honest until a row is rendered for
+   * real, and `auto` lets the browser remember the measured height after that.
+   */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 61px;
+}
+
+.row:hover {
+  background: var(--surface);
+}
+
+.row[data-selected="true"] {
+  background: var(--surface);
+  border-left-color: var(--accent);
+}
+
+/*
+ * Not the whole row. Opacity dimmed live controls along with the text: the
+ * preview, Copy and the permalink all still work on a protected row, only
+ * Save is disabled, and the 12px detail line would drop under the contrast
+ * threshold while being the only place the size and duration were written.
+ * The state is already carried by a disabled control labelled Protected whose
+ * tooltip says why, so the row keeps full strength and only its detail text
+ * steps down one level.
+ */
+
+.thumb {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-row);
+  object-fit: cover;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--on-kind, var(--text-muted));
+  overflow: hidden;
+}
+
+.thumb[data-kind="image"] {
+  --on-kind: var(--kind-image);
+}
+.thumb[data-kind="video"] {
+  --on-kind: var(--kind-video);
+}
+.thumb[data-kind="audio"] {
+  --on-kind: var(--kind-audio);
+}
+.thumb[data-kind="stream"] {
+  --on-kind: var(--kind-stream);
+}
+.thumb[data-kind="document"] {
+  --on-kind: var(--kind-document);
+}
+
+.thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Shown while a poster is being decoded, so the tile does not jump when the
+   frame arrives. */
+.thumb[data-pending="true"] {
+  background: var(--surface-raised);
+}
+
+.thumb-kind {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--on-kind, var(--text-muted));
+}
+
+/* A play mark so a poster reads as video even before the frame is decoded. */
+.thumb-play {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 0;
+  height: 0;
+  border-left: 8px solid rgb(255 255 255 / 92%);
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 55%));
+}
+
+/*
+ * The row is the preview trigger rather than a separate Open control, so the
+ * whole of the picture and its details is one target. It is a real button, so
+ * Tab reaches it, Enter and Space activate it, and the focus ring comes for
+ * free.
+ */
+.row-open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row-main {
+  min-width: 0;
+}
+
+.row-name {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-meta {
+  color: var(--text-muted);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-source {
+  color: var(--text-muted);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row[data-protected="true"] .row-meta,
+.row[data-protected="true"] .row-source {
+  color: var(--text-faint);
+}
+
+.row-link {
+  color: var(--text-muted);
+  margin-left: 8px;
+  text-decoration: underline;
+}
+
+/*
+ * The gap has to clear the two overlays meeting in the middle, or one action's
+ * target would sit on top of its neighbour and a click would land on the wrong
+ * button. Eight pixels of gap with four pixels of horizontal overhang leaves
+ * each target its own 44px and nothing shared.
+ */
+.row-actions {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+
+.row-open:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: var(--r-row);
+}
+
+.check {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/*
+ * The label carries the target, not the box. A bare 18px checkbox is a target
+ * that misses on a touch screen, and it appears once per row.
+ */
+.check-wrap {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+/* The one accent-filled control in the list, and the only place a row
+   spends colour on an action. */
+.act-primary {
+  position: relative;
+  padding: 4px 11px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  min-height: 30px;
+}
+
+.act-primary::after {
+  content: "";
+  position: absolute;
+  inset: -7px -4px;
+}
+
+.act-primary:hover {
+  background: var(--accent-hover);
+}
+
+.act-quiet {
+  position: relative;
+  padding: 4px 9px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  min-height: 30px;
+}
+
+.act-quiet::after {
+  content: "";
+  position: absolute;
+  inset: -7px -4px;
+}
+
+.act-quiet:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.act-quiet[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.button {
+  position: relative;
+  padding: 4px 9px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border);
+  color: var(--text);
+  min-height: 30px;
+}
+
+.button::after {
+  content: "";
+  position: absolute;
+  inset: -7px -4px;
+}
+
+.button:hover {
+  border-color: var(--border-strong);
+}
+
+.selection {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.queue {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  max-height: 30vh;
+  overflow-y: auto;
+}
+
+.queue-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  padding: 7px 12px;
+  border-top: 1px solid var(--border);
+  align-items: center;
+}
+
+.queue-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.queue-detail {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.bar-track {
+  height: 3px;
+  border-radius: var(--r-pill);
+  background: var(--border);
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.bar-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 120ms linear;
+}
+
+.bar-fill[data-indeterminate="true"] {
+  width: 35%;
+  animation: slide 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes slide {
+  from {
+    margin-left: 0;
+  }
+  to {
+    margin-left: 65%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-fill,
+  .bar-fill[data-indeterminate="true"] {
+    animation: none;
+    transition: none;
+  }
+}
+
+.state {
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.state-title {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.state-detail {
+  max-width: 34ch;
+  font-size: 12px;
+}
+
+/*
+ * A type specimen reads as one block of set text, not as separate panels, so
+ * there are no borders between the lines. The alphabet is allowed to wrap: a
+ * narrow panel is exactly where someone checks whether a face still has every
+ * letter.
+ */
+.specimen {
+  display: grid;
+  gap: 10px;
+  padding: 4px 0 8px;
+}
+
+.specimen-line {
+  margin: 0;
+  color: var(--text);
+  /* A face without these metrics set still has to be readable here. */
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.specimen-name {
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.specimen-sentence {
+  font-size: 19px;
+}
+
+.specimen-set {
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+/*
+ * The sheet is a native dialog in the top layer, so it sits above the list
+ * without a wrapper of its own. The browser's backdrop is the one blurred
+ * surface in the product: everything else is opaque.
+ */
+.sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100%;
+  max-width: none;
+  max-height: 88vh;
+  background: var(--bg);
+  color: var(--text);
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  box-shadow: var(--shadow-sheet);
+  overflow: hidden;
+}
+
+.sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet::backdrop {
+  background: var(--scrim);
+  backdrop-filter: blur(8px);
+}
+
+.grabber {
+  width: 36px;
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--border-strong);
+  margin: 8px auto 0;
+  flex: none;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  flex: none;
+}
+
+.sheet-title {
+  font-weight: 600;
+  margin: 0;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sheet-body {
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.sheet-foot {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid var(--border);
+  flex: none;
+}
+
+.preview-media {
+  width: 100%;
+  max-height: 46vh;
+  object-fit: contain;
+  background: var(--surface);
+  border-radius: var(--r-row);
+  display: block;
+}
+
+.preview-media[hidden] {
+  display: none;
+}
+
+/* Holds the loading state above the media, so the two are never both on
+   screen and the frame does not jump when the file arrives. */
+.preview-holder .state {
+  padding: 32px 24px;
+  background: var(--surface);
+  border-radius: var(--r-row);
+}
+
+.meta {
+  display: grid;
+  grid-template-columns: minmax(90px, auto) 1fr;
+  gap: 5px 12px;
+  margin-top: 12px;
+  font-size: 12px;
+}
+
+.meta dt {
+  color: var(--text-muted);
+}
+
+.meta dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.field:last-of-type {
+  border-bottom: 0;
+}
+
+.field-label {
+  font-weight: 500;
+}
+
+.field-hint {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+input[type="text"],
+input[type="number"],
+select {
+  font: inherit;
+  padding: 6px 9px;
+  border-radius: var(--r-input);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text);
+  min-height: 30px;
+  width: 100%;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.error {
+  color: var(--accent);
+  font-size: 12px;
+}
+
+textarea {
+  font: 12px / 1.4 var(--mono);
+  padding: 8px;
+  border-radius: var(--r-input);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text);
+  width: 100%;
+  min-height: 120px;
+  resize: vertical;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  border-radius: var(--r-pill);
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 500;
+  z-index: 40;
+  max-width: 90%;
+}
+
+.toast[hidden] {
+  display: none;
+}

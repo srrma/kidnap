@@ -1,0 +1,111 @@
+/*
+ * Design tokens.
+ *
+ * Two themes, both first class. The accent is the only chroma in the product
+ * and it is spent on the primary action and the active filter, nowhere else,
+ * because an accent used everywhere is not an accent.
+ *
+ * Every text pairing below is checked by scripts/contrast.mjs rather than
+ * judged by eye. Change a value here and run that script.
+ */
+
+:root {
+  color-scheme: light;
+
+  --bg: #ffffff;
+  --surface: #f6f6f8;
+  --surface-raised: #ffffff;
+  --border: #d6d5dc;
+  --border-strong: #a9a7b4;
+
+  --text: #16151a;
+  --text-muted: #56545f;
+  --text-faint: #63616d;
+
+  --accent: #c2183f;
+  --accent-hover: #a91538;
+  --on-accent: #ffffff;
+
+  --kind-image: #2c6b4c;
+  --kind-video: #6f42b4;
+  --kind-audio: #8a4f14;
+  --kind-stream: #1c6a86;
+  --kind-document: #56545f;
+
+  --scrim: rgb(20 19 26 / 40%);
+
+  /* Large radii on the controls that carry meaning, restraint on everything
+     that is content. See DESIGN.md. */
+  --r-pill: 999px;
+  --r-input: 8px;
+  --r-row: 10px;
+  --r-sheet: 16px;
+
+  --focus: #1f5fd0;
+
+  --shadow-sheet: 0 -8px 32px rgb(20 19 26 / 18%);
+
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #14131a;
+  --surface: #1d1c24;
+  --surface-raised: #26252f;
+  --border: #33323e;
+  --border-strong: #4d4b5a;
+
+  --text: #f2f1f5;
+  --text-muted: #aaa7b5;
+  --text-faint: #9d9aa8;
+
+  --accent: #ff6b83;
+  --accent-hover: #ff8b9e;
+  --on-accent: #2a0d14;
+
+  --kind-image: #6fce9f;
+  --kind-video: #c2a0f5;
+  --kind-audio: #f0b26b;
+  --kind-stream: #7fd0e8;
+  --kind-document: #aaa7b5;
+
+  --scrim: rgb(0 0 0 / 55%);
+
+  --focus: #8ab4ff;
+
+  --shadow-sheet: 0 -8px 32px rgb(0 0 0 / 45%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --bg: #14131a;
+    --surface: #1d1c24;
+    --surface-raised: #26252f;
+    --border: #33323e;
+    --border-strong: #4d4b5a;
+
+    --text: #f2f1f5;
+    --text-muted: #aaa7b5;
+    --text-faint: #9d9aa8;
+
+    --accent: #ff6b83;
+    --accent-hover: #ff8b9e;
+    --on-accent: #2a0d14;
+
+    --kind-image: #6fce9f;
+    --kind-video: #c2a0f5;
+    --kind-audio: #f0b26b;
+    --kind-stream: #7fd0e8;
+    --kind-document: #aaa7b5;
+
+    --scrim: rgb(0 0 0 / 55%);
+    --focus: #8ab4ff;
+
+    --shadow-sheet: 0 -8px 32px rgb(0 0 0 / 45%);
+  }
+}
