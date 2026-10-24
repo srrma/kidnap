@@ -12,6 +12,7 @@ import { post, request, type WatchEntry } from '../bus/protocol';
 import { guessMime } from '../core/kind';
 import type { Settings } from '../core/types';
 import { api } from '../platform';
+import { SETTINGS_KEY } from '../store/settings';
 import { firstSweep, readPage, scrape } from './dom';
 import { startPicker, stopPicker } from './picker';
 
@@ -257,8 +258,8 @@ function watchEncryption(): void {
 }
 
 async function loadSettings(): Promise<void> {
-  const stored = await api.storage.sync.get('kidnap:settings');
-  const settings = (stored['kidnap:settings'] as Settings | undefined) ?? null;
+  const stored = await api.storage.sync.get(SETTINGS_KEY);
+  const settings = (stored[SETTINGS_KEY] as Settings | undefined) ?? null;
   if (!settings?.autoScroll) return;
   await autoScroll();
 }
