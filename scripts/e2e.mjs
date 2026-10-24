@@ -125,9 +125,10 @@ const PAGE = `<!doctype html>
       hidden.src = '/fetched.png';
       /* A JSON endpoint, for the add-on chain. It is asked for a moment after
          the page has loaded, the way an application asks for its feed. The
-         delay clears the hook's own load: a request in the very first moments
-         of a page can be missed by design, and this check is about the chain,
-         not about winning that race. */
+         delay keeps this check about the chain rather than about delivery
+         timing: Chromium hands the hook over natively, Firefox still loads it
+         as a script, and a request in the very first moments of a page can be
+         missed there by design. */
       setTimeout(() => fetch('/api/media').then((r) => r.json()).catch(() => {}), 1200);
     </script>
   </body>

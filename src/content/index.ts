@@ -35,10 +35,12 @@ let firstSweepAt = 0;
 let observer: MutationObserver | null = null;
 
 /*
- * Injected into the page's own context at document_start, where there is no
- * <head> yet and the site is still rewriting the document.
+ * The script-tag injection below runs on Firefox only. On Chromium the
+ * manifest delivers the hook itself, so there is nothing to inject.
  *
- * Three constraints shape the injection:
+ * Injected into the page's own context at document_start, where there is no
+ * <head> yet and the site is still rewriting the document. Three constraints
+ * shape the injection:
  *
  * - Removing the script element right after appending it races the load. The
  *   element can go before the browser fetches it, so the hook silently never
@@ -77,6 +79,20 @@ function injectHook(): void {
 
 let hookReady = false;
 let attempts = 0;
+
+/**
+ * Whether the manifest delivers the hook itself, in the page's own world.
+ *
+ * Chromium declares page-hook.js as a MAIN-world content script, so the
+ * browser puts it in the page at document_start with no resource to load and
+ * no injection to race. Firefox does not implement the manifest field
+ * reliably, so there the hook still arrives as a script tag, which is what
+ * the retry loop below is for.
+ */
+const nativeHook = (api.runtime.getManifest().content_scripts ?? []).some(
+  (entry) =>
+    (entry as { world?: string }).world === 'MAIN' && (entry.js ?? []).includes('page-hook.js'),
+);
 
 /** Keeps trying until the hook answers, then stops for good. */
 function ensureHook(): void {
@@ -117,9 +133,10 @@ async function handOverConfig(): Promise<void> {
 }
 
 /*
- * The page hook announces itself when it loads, because it is injected at
- * document_start and therefore usually loads after this script has already run.
- * Answering the announcement is what makes the watch table arrive at all.
+ * The page hook announces itself when it loads, because on Firefox it is
+ * injected at document_start and therefore usually loads after this script
+ * has already run. Answering the announcement is what makes the watch table
+ * arrive at all.
  *
  * Any page can post the same message, and one that arrives before the hook has
  * finished loading must not be allowed to consume the one handover, or the real
@@ -141,6 +158,19 @@ function awaitHook(): void {
     hookReady = true;
     handOverConfig();
   });
+
+  /*
+   * When the manifest delivers the hook, it can have run before this listener
+   * existed, so the announcement was missed and would never come again: the
+   * hook announces itself once. The table is handed over unconditionally as
+   * well, which covers both orders. The hook takes the latest table it is
+   * given, so a duplicate costs one message and cannot be lost.
+   */
+  if (nativeHook) {
+    void handOverConfig();
+    return;
+  }
+
   ensureHook();
 }
 

@@ -22,6 +22,14 @@
     "browser_style": false
   },
   "permissions": ["webRequest", "storage", "downloads", "contextMenus"],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content/index.js"],
+      "all_frames": true,
+      "run_at": "document_start"
+    }
+  ],
   "web_accessible_resources": [
     {
       "resources": ["page-hook.js"],

@@ -36,12 +36,14 @@ arrives while it is starting is missed. The network observer can therefore miss
 the first responses of a page after the browser has been left alone for a
 while.
 
-The page hook has the same shape of limit: it is injected at document_start,
-but its script still has to load, so a request the page makes in the very first
-moments of its life can be missed. The document detector does not have this
-problem: the content script is injected into every page and reads the media out
-of the document, so the same file is usually found a moment later. This is a
-property of Manifest V3 rather than a choice, and keeping the worker or the
+The page hook has the same shape of limit on Firefox only: it is injected at
+document_start, but its script still has to load, so a request the page makes
+in the very first moments of its life can be missed. On Chromium the manifest
+delivers the hook into the page before the page's first script runs, so there
+is nothing left to race. The document detector does not have this problem
+anywhere: the content script is injected into every page and reads the media
+out of the document, so the same file is usually found a moment later. This is
+a property of Manifest V3 rather than a choice, and keeping the worker or the
 script warm to avoid it would cost more than it is worth.
 
 ## Stream assembly
