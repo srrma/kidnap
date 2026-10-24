@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+artifacts/
+coverage/
+*.tsbuildinfo
+
+# Response captures taken by hand. They come from signed-in sessions and can
+# contain anything the account can see, so they stay out.
+captures/
+
+# Packaging
+*.zip
+*.crx
+*.xpi
+
+# Local machine noise
+**/.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/*
+!.vscode/extensions.json
