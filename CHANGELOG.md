@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.1.0
+
+### Fixed
+
+**On Chromium the page hook is delivered by the manifest.** The hook used to
+reach the page as a script tag the content script created, and its code had to
+load over the network, so a request the page made in the very first moments of
+its life could beat it. The manifest now declares the hook as a MAIN-world
+content script at document_start: the browser puts it in the page before the
+page's first script runs, with no resource to load and no injection to race.
+The hook is no longer a web-accessible resource, so a page can no longer see
+it as a fetchable URL either. Firefox keeps the script-tag delivery, where the
+manifest field is not implemented. The reasoning is in
+[ADR 0009](docs/adr/0009-the-hook-is-delivered-by-the-manifest.md).
+
+**Jobs owned by an assembler that died are failed, not left running.** Closing
+the panel during assembly on Firefox, or restarting the browser during one on
+Chromium, used to leave a row that said Downloading forever. The assembler
+host announces every boot; on the announcement, the background fails every
+stream job still queued or fetching that no live assembler can be working on,
+and a cleared tab keeps a live stream job only where an assembler can outlive
+it. A direct download queued when the worker died starts again on the next
+worker start. The reasoning is in
+[ADR 0010](docs/adr/0010-jobs-of-a-dead-assembler-are-failed.md).
+
+**One spelling of the settings key.** The content script read the settings
+under a second copy of the key the store owns. The store's constant is shared
+now, so a rename cannot silently break the reader that did not follow.
+
 ## 1.0.0
 
 The first release of Kidnap. It detects, previews and saves the
