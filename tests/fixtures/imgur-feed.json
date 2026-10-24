@@ -1,0 +1,49 @@
+{
+  "data": {
+    "galleries": [
+      {
+        "id": 0,
+        "name": "Most Viral",
+        "topPost": {
+          "id": "2w2AkVl",
+          "title": "2028",
+          "datetime": 1792455392,
+          "account_url": "indomitablecheekbone",
+          "link": "https://i.imgur.com/2w2AkVl.mp4",
+          "mp4": "https://i.imgur.com/2w2AkVl.mp4",
+          "hls": "https://i.imgur.com/2w2AkVl.m3u8",
+          "width": 460,
+          "height": 458,
+          "type": "video/mp4"
+        }
+      },
+      {
+        "id": 1,
+        "name": "User Submitted",
+        "topPost": {
+          "id": "FeI8blq",
+          "title": "JD is a lightweight at everything but couch fucking",
+          "datetime": 1792462096,
+          "account_url": "CrimsonPermanentAssurance",
+          "link": "https://imgur.com/a/FeI8blq"
+        }
+      },
+      {
+        "id": 2,
+        "name": "Random",
+        "topPost": {
+          "id": "xe7igHt",
+          "title": "MRW I take my bra off at the end of the day.",
+          "datetime": 1390316736,
+          "account_url": "SoakInTheVoodooAir",
+          "link": "https://i.imgur.com/xe7igHt.gif",
+          "mp4": "https://i.imgur.com/xe7igHt.mp4",
+          "hls": "https://i.imgur.com/xe7igHt.m3u8",
+          "width": 500,
+          "height": 280,
+          "type": "image/gif"
+        }
+      }
+    ]
+  }
+}
