@@ -197,6 +197,27 @@ describe('jobs', () => {
     expect((await store.jobs(1)).streams).toEqual([stream]);
   });
 
+  it('keeps a live stream job only where an assembler can outlive the tab', () => {
+    const stream = {
+      id: 's1',
+      itemId: 'i1',
+      url: 'https://c.example/master.m3u8',
+      filename: 'master.mp4',
+      kind: 'hls' as const,
+      state: 'fetching' as const,
+      progress: 0.4,
+    };
+    const jobs = { direct: [], streams: [stream] };
+
+    /*
+     * Without an offscreen document the assembler lived in the panel and died
+     * with it, so the job can never report; keeping it would be a row that
+     * hangs until the tab navigates.
+     */
+    expect(store.keepLiveJobs(jobs, true).streams).toEqual([stream]);
+    expect(store.keepLiveJobs(jobs, false)).toEqual({ direct: [], streams: [] });
+  });
+
   it('drops a finished stream job so closed tabs leave no keys behind', async () => {
     await store.writeJobs(1, {
       direct: [],

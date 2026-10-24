@@ -71,6 +71,13 @@ export interface Messages {
    * posted before that is dropped, because nothing is listening yet.
    */
   'offscreen:ready': { req: void; res: void };
+  /*
+   * The assembler host (the offscreen document, or the panel page on Firefox)
+   * announces every boot. A stream job still marked running when its assembler
+   * boots belongs to a previous host that is gone, and is failed rather than
+   * left hanging.
+   */
+  'assembler:boot': { req: void; res: void };
 
   /* the assembler reporting back */
   'assemble:progress': { req: { jobId: string; progress: number; detail?: string }; res: void };

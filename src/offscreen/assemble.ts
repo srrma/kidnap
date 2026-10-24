@@ -108,6 +108,13 @@ async function run(jobId: string, job: Job): Promise<void> {
 }
 
 export function startAssembling(): void {
+  /*
+   * The host is new. Any stream job still marked running belongs to a
+   * previous host that died with its page, and the background fails it on
+   * this announcement rather than leaving a row that hangs forever.
+   */
+  post('assembler:boot', undefined);
+
   on('assemble:start', (payload) => {
     const job: Job = {
       url: payload.url,

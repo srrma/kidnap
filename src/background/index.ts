@@ -16,7 +16,7 @@ import { load as loadSettings, onChange, save as saveSettings } from '../store/s
 import * as store from '../store/tab';
 import { scheduleBadge } from './badge';
 import { build, isMuted, type Report } from './ingest';
-import { wireJobs } from './jobs';
+import { resumeDirectQueue, wireJobs } from './jobs';
 import { registerMenu } from './menu';
 import { inspect } from './sniff';
 import { isNavigation } from './tabreset';
@@ -356,3 +356,4 @@ if (api.sidePanel?.setPanelBehavior) {
 }
 
 wireJobs();
+void resumeDirectQueue();

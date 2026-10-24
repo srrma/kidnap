@@ -19,7 +19,7 @@
 import { hash64 } from '../core/hash';
 import type { MediaItem, TabJobs } from '../core/types';
 import { canonical } from '../core/url';
-import { api } from '../platform';
+import { api, supportsOffscreen } from '../platform';
 
 const ITEM = 'm';
 const INDEX = 'x';
@@ -275,7 +275,10 @@ export function clear(tabId: number): Promise<void> {
      * exist, and keeping them would leave a key behind for every closed tab.
      */
     const stored = await api.storage.session.get(jobsKey(tabId));
-    const survivors = keepLiveJobs(read(stored, jobsKey(tabId), emptyJobs));
+    const survivors = keepLiveJobs(
+      read(stored, jobsKey(tabId), emptyJobs),
+      supportsOffscreen(),
+    );
     if (survivors.streams.length === 0) {
       await api.storage.session.remove(jobsKey(tabId));
     } else {
@@ -289,11 +292,19 @@ export function clear(tabId: number): Promise<void> {
   });
 }
 
-/** The jobs that can still deliver a result after their tab is gone. */
-export function keepLiveJobs(value: TabJobs): TabJobs {
+/**
+ * The jobs that can still deliver a result after their tab is gone. A stream
+ * job is kept only where an assembler can outlive the tab: without an
+ * offscreen document, closing the panel killed the assembler, so the job can
+ * never report and is only a row that hangs.
+ */
+export function keepLiveJobs(value: TabJobs, offscreen: boolean): TabJobs {
   const terminal = (job: { state: string }) =>
     job.state === 'done' || job.state === 'failed' || job.state === 'canceled';
-  return { direct: [], streams: value.streams.filter((job) => !terminal(job)) };
+  return {
+    direct: [],
+    streams: offscreen ? value.streams.filter((job) => !terminal(job)) : [],
+  };
 }
 
 /* Jobs live beside the items under their own key, so a media update never

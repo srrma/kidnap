@@ -244,8 +244,65 @@ async function tabsWithJobs(): Promise<number[]> {
     .filter((tabId) => Number.isInteger(tabId));
 }
 
+/**
+ * A stream job a live assembler can still be working on, or one owned by a
+ * host that is gone.
+ *
+ * The age comes from the timestamp inside the job id. A job younger than the
+ * window belongs to the assembler that is starting right now: the boot
+ * announcement and the first job can cross, and failing that job would
+ * flicker a row the assembler is about to pick up. Older than the window, a
+ * queued-or-fetching job has no assembler, because a live one reports
+ * progress continuously.
+ */
+const ORPHAN_MS = 10_000;
+
+function startedAt(job: { id: string }): number {
+  const stamp = Number.parseInt(job.id.split('-')[1] ?? '', 36);
+  return Number.isFinite(stamp) ? stamp : 0;
+}
+
+export function markOrphans(streams: readonly StreamJob[], now: number): StreamJob[] {
+  return streams.map((job) => {
+    if (job.state !== 'queued' && job.state !== 'fetching') return job;
+    if (now - startedAt(job) <= ORPHAN_MS) return job;
+    return {
+      ...job,
+      state: 'failed',
+      error: 'The assembler closed before the file finished',
+    };
+  });
+}
+
+async function failOrphanStreams(): Promise<void> {
+  const now = Date.now();
+  for (const tabId of await tabsWithJobs()) {
+    const jobs = await store.jobs(tabId);
+    const streams = markOrphans(jobs.streams, now);
+    if (streams.some((job, index) => job !== jobs.streams[index])) {
+      await store.writeJobs(tabId, { ...jobs, streams });
+    }
+  }
+}
+
+/**
+ * Queued direct downloads stall when the worker dies between the enqueue and
+ * the hand-over: the queue only ever advances from an event, and the event
+ * that would start the next one never arrives.
+ */
+export async function resumeDirectQueue(): Promise<void> {
+  for (const tabId of await tabsWithJobs()) {
+    const jobs = await store.jobs(tabId);
+    if (jobs.direct.some((job) => job.state === 'queued')) void start(tabId);
+  }
+}
+
 export function wireJobs(): void {
   void (async () => {
+    on('assembler:boot', () => {
+      void failOrphanStreams();
+    });
+
     on('download:direct', async ({ items }) => {
       const settings = await load();
       return { queued: await enqueueDirect(items, settings) };

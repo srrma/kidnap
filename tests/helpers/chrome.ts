@@ -25,6 +25,14 @@ export interface FakeChrome {
     onMessage: { addListener: (fn: MessageListener) => void };
     getURL: (path: string) => string;
   };
+  /** Present, so the store behaves as it does where an assembler outlives a tab. */
+  offscreen: { createDocument: () => Promise<unknown> };
+  /** A stub: jobs.ts registers a listener at module scope. */
+  downloads: {
+    download: (options: unknown) => Promise<number>;
+    cancel: (id: number) => Promise<void>;
+    onChanged: { addListener: (fn: (delta: unknown) => void) => void };
+  };
   /** Test helper: deliver a message to the listeners that are registered. */
   dispatch: (message: unknown) => Promise<unknown>;
   /** Test helper: force the next storage read to fail. */
@@ -122,6 +130,14 @@ export function createChrome(): FakeChrome {
         }),
       onMessage: { addListener: (fn) => listeners.push(fn) },
       getURL: (path: string) => `chrome-extension://fakeid/${path.replace(/^\//, '')}`,
+    },
+    offscreen: {
+      createDocument: () => Promise.resolve({}),
+    },
+    downloads: {
+      download: () => Promise.resolve(1),
+      cancel: () => Promise.resolve(),
+      onChanged: { addListener: () => {} },
     },
     dispatch: (message) =>
       new Promise((resolve) => {
