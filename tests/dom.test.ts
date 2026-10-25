@@ -49,6 +49,21 @@ describe('the DOM sweep', () => {
     expect(items[0]?.url).toBe('https://example.test/report.pdf');
   });
 
+  it('takes a magnet link as it stands, named by its dn', () => {
+    const doc = page('<a href="magnet:?xt=urn:btih:ABC&dn=Some+Torrent">get</a>');
+    const { items } = scrape(doc, new Set());
+    expect(items).toHaveLength(1);
+    expect(items[0]?.url.startsWith('magnet:')).toBe(true);
+    expect(items[0]?.name).toBe('Some Torrent');
+  });
+
+  it('finds a torrent file link without a download attribute', () => {
+    const doc = page('<a href="/fedora.iso.torrent">torrent</a>');
+    const { items } = scrape(doc, new Set());
+    expect(items).toHaveLength(1);
+    expect(items[0]?.url).toBe('https://example.test/fedora.iso.torrent');
+  });
+
   it('finds a social image in a meta tag', () => {
     const doc = page('');
     doc.head.insertAdjacentHTML('beforeend', '<meta property="og:image" content="/share.jpg">');

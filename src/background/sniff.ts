@@ -28,6 +28,7 @@ const INTERESTING = [
   'application/dash+xml',
   'application/pdf',
   'application/vnd.ms-sstr+xml',
+  'application/x-bittorrent',
 ];
 
 /** Response headers that mean the bytes are encrypted and cannot be saved. */

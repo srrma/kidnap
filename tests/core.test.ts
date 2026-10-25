@@ -30,12 +30,14 @@ describe('kind', () => {
     expect(classify('https://c.example/master.m3u8')).toBe('stream');
     expect(classify('https://c.example/paper.pdf')).toBe('document');
     expect(classify('https://c.example/font.woff2')).toBe('font');
+    expect(classify('https://c.example/get.torrent')).toBe('torrent');
     expect(classify('https://c.example/page')).toBeNull();
   });
 
   it('lets a content type override a misleading extension', () => {
     expect(classify('https://c.example/get?file=x.jpg', 'video/mp4')).toBe('video');
     expect(classify('https://c.example/noext', 'audio/mpeg')).toBe('audio');
+    expect(classify('https://c.example/get', 'application/x-bittorrent')).toBe('torrent');
   });
 
   it('ignores parameters on the content type', () => {
@@ -62,6 +64,7 @@ describe('kind', () => {
   it('guesses a mime from the extension', () => {
     expect(guessMime('https://c.example/a.jpg')).toBe('image/jpeg');
     expect(guessMime('https://c.example/a.m3u8')).toBe('application/vnd.apple.mpegurl');
+    expect(guessMime('https://c.example/a.torrent')).toBe('application/x-bittorrent');
     expect(guessMime('https://c.example/a')).toBeUndefined();
   });
 
@@ -236,6 +239,12 @@ describe('noise', () => {
         'strict',
       ),
     ).toBe(true);
+  });
+
+  it('keeps a magnet at strict, where an unnamed file would go', () => {
+    expect(isNoise({ url: 'magnet:?xt=urn:btih:abc&dn=x', kind: 'torrent' }, 'strict')).toBe(
+      false,
+    );
   });
 });
 

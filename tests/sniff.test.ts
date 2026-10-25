@@ -139,6 +139,29 @@ describe('the ingest funnel', () => {
     expect(item?.kind).toBe('stream');
   });
 
+  it('calls a magnet a torrent, though nothing about it is a file', () => {
+    const item = build(
+      {
+        url: 'magnet:?xt=urn:btih:ABCDEF0123456789ABCDEF0123456789ABCDEF01&dn=Some+Torrent',
+        detector: 'dom',
+      },
+      1,
+      SETTINGS,
+    );
+    expect(item?.kind).toBe('torrent');
+    expect(item?.url.startsWith('magnet:')).toBe(true);
+  });
+
+  it('names a torrent file after its url', () => {
+    const item = build(
+      { url: 'https://cdn.example/fedora.iso.torrent', detector: 'network' },
+      1,
+      SETTINGS,
+    );
+    expect(item?.kind).toBe('torrent');
+    expect(item?.name).toBe('fedora.iso.torrent');
+  });
+
   it('applies the rewrite before it measures', () => {
     const item = build(
       { url: 'https://cdn.example/photo.jpg', detector: 'network' },

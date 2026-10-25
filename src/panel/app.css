@@ -316,6 +316,9 @@ button {
 .thumb[data-kind="document"] {
   --on-kind: var(--kind-document);
 }
+.thumb[data-kind="torrent"] {
+  --on-kind: var(--kind-torrent);
+}
 
 .thumb-img {
   width: 100%;
@@ -747,6 +750,43 @@ button {
 .meta dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+/*
+ * A torrent's metadata reads as one table, so it reuses the meta grid; only
+ * the file and tracker lists below it are their own blocks. Paths and hashes
+ * are set in the mono face because they are identifiers, not prose.
+ */
+.torrent-files {
+  display: grid;
+  gap: 2px;
+  margin: 8px 0 0;
+  font-size: 11px;
+}
+
+.torrent-line {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.torrent-path,
+.torrent-hash {
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.torrent-size {
+  flex: none;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.torrent-note {
+  margin-top: 12px;
+  color: var(--text-muted);
+  font-size: 12px;
 }
 
 .field {

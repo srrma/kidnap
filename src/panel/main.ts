@@ -40,6 +40,7 @@ const FILTERS: Array<{ id: Filter; label: string }> = [
   { id: 'stream', label: 'Streams' },
   { id: 'document', label: 'Files' },
   { id: 'font', label: 'Fonts' },
+  { id: 'torrent', label: 'Torrents' },
 ];
 
 interface State {
@@ -260,6 +261,7 @@ function counts(rows: MediaItem[]): Record<Filter, number> {
     stream: 0,
     document: 0,
     font: 0,
+    torrent: 0,
   };
   for (const item of rows) {
     base.all += 1;
@@ -774,6 +776,7 @@ const KIND_LABELS: Record<string, string> = {
   document: 'FILE',
   image: 'IMAGE',
   font: 'FONT',
+  torrent: 'TORRENT',
 };
 
 function thumb(rowNode: HTMLElement, item: MediaItem): HTMLElement {

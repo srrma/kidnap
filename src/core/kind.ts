@@ -80,6 +80,8 @@ const EXTENSIONS: Record<string, MediaKind> = {
   ttf: 'font',
   otf: 'font',
   eot: 'font',
+
+  torrent: 'torrent',
 };
 
 /** Prefixes are checked in order, so the first match wins. */
@@ -104,6 +106,8 @@ const CONTENT_TYPES: readonly (readonly [string, MediaKind])[] = [
   ['application/vnd.oasis.opendocument', 'document'],
   ['application/vnd.openxmlformats-officedocument', 'document'],
   ['application/vnd.ms-', 'document'],
+  /* A torrent file is metadata, not the swarm it names. See ADR 0011. */
+  ['application/x-bittorrent', 'torrent'],
   /* Adobe serves font files from an extensionless path, so the content type is
      the only thing that identifies them. */
   ['font/', 'font'],
@@ -228,6 +232,7 @@ export function guessMime(url: string): string | undefined {
     ttf: 'font/ttf',
     otf: 'font/otf',
     eot: 'application/vnd.ms-fontobject',
+    torrent: 'application/x-bittorrent',
   };
   return table[ext];
 }

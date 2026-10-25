@@ -7,7 +7,14 @@
  * itself, so every shape is written here and nowhere else.
  */
 
-export type MediaKind = 'image' | 'video' | 'audio' | 'stream' | 'document' | 'font';
+export type MediaKind =
+  | 'image'
+  | 'video'
+  | 'audio'
+  | 'stream'
+  | 'document'
+  | 'font'
+  | 'torrent';
 
 /** Which detector found this. Provenance, not identity. */
 export type Detector = 'network' | 'dom' | 'addon';

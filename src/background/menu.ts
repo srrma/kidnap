@@ -29,8 +29,18 @@ api.contextMenus.onClicked.addListener((info, tab) => {
   const url = info.srcUrl || info.linkUrl;
   if (tabId === undefined || tabId < 0 || !url) return;
 
-  const kind = classify(url);
+  /* A magnet carries no file name and no origin; the pointer is the thing. */
+  const kind = url.startsWith('magnet:') ? 'torrent' : classify(url);
   if (!kind) return;
+
+  let name = url.startsWith('magnet:') ? undefined : fileNameOf(url);
+  if (!name && url.startsWith('magnet:')) {
+    try {
+      name = new URL(url).searchParams.get('dn') ?? undefined;
+    } catch {
+      /* not a magnet worth a row */
+    }
+  }
 
   void store
     .add(tabId, {
@@ -39,7 +49,7 @@ api.contextMenus.onClicked.addListener((info, tab) => {
       detector: 'dom',
       tabId,
       foundAt: Date.now(),
-      name: fileNameOf(url),
+      name,
     })
     .then(() => scheduleBadge(tabId));
 });

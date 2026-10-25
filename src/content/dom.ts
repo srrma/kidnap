@@ -232,6 +232,26 @@ function collectLinks(document: Document, items: RawItem[], seen: Set<string>): 
   for (const anchor of document.querySelectorAll<HTMLAnchorElement>('a[download], a[href]')) {
     const href = anchor.getAttribute('href');
     if (!href || href.startsWith('#')) continue;
+
+    /*
+     * A magnet is the pointer itself: nothing to resolve against the page and
+     * nothing to fetch, so it is taken as it stands, with its dn parameter for
+     * a name when the anchor text has nothing better.
+     */
+    if (href.startsWith('magnet:')) {
+      if (seen.has(href)) continue;
+      seen.add(href);
+      const anchorText = anchor.textContent?.trim().slice(0, 120) || undefined;
+      let name: string | undefined = anchorText;
+      try {
+        name = new URL(href).searchParams.get('dn') ?? anchorText;
+      } catch {
+        /* a magnet this malformed is not worth a row anyway */
+      }
+      items.push({ url: href, tag: 'a', name, alt: anchorText });
+      continue;
+    }
+
     if (!anchor.hasAttribute('download') && !looksLikeFile(href)) continue;
     const url = resolve(href, anchor);
     if (!url || seen.has(url)) continue;

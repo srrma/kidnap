@@ -158,8 +158,10 @@ export function isNoise(input: NoiseInput, level: Strictness, minImageBytes = 0)
   if (lowerMime.startsWith('video/') && ext && !VIDEO_EXT.has(ext)) return true;
   if (lowerMime.startsWith('audio/') && ext && !AUDIO_EXT.has(ext)) return true;
 
-  /* No usable extension and no useful mime: we cannot even name the file. */
-  if (!ext && !lowerMime && level === 'strict') return true;
+  /* No usable extension and no useful mime: we cannot even name the file. A
+     magnet is the exception — the pointer itself is the thing of value, and
+     its name travels in a dn parameter. */
+  if (!ext && !lowerMime && level === 'strict' && kind !== 'torrent') return true;
 
   if (kind === 'image' && bytes !== undefined) {
     const floor = lowerMime.includes('svg')
@@ -170,7 +172,9 @@ export function isNoise(input: NoiseInput, level: Strictness, minImageBytes = 0)
 
   if (level === 'strict') {
     if (bytes !== undefined && bytes < 1024) return true;
-    if (width === undefined && bytes === undefined) return true;
+    /* A magnet has neither size nor dimensions by nature; the pointer itself
+       is the thing of value. */
+    if (width === undefined && bytes === undefined && kind !== 'torrent') return true;
   }
 
   return false;

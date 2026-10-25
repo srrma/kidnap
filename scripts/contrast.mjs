@@ -80,6 +80,7 @@ const PAIRS = [
   ['kind-audio', 'surface', 4.5, 'the AUDIO badge'],
   ['kind-stream', 'surface', 4.5, 'the STREAM badge'],
   ['kind-document', 'surface', 4.5, 'the FILE badge'],
+  ['kind-torrent', 'surface', 4.5, 'the TORRENT badge'],
 ];
 
 let failures = 0;

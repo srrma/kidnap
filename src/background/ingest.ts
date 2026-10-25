@@ -66,7 +66,14 @@ export function build(
   now = Date.now(),
   rewrite: (url: string) => string = (url) => url,
 ): MediaItem | null {
-  if (!report.url.startsWith('http')) return null;
+  /*
+   * A magnet URI is the pointer itself: there is no file to fetch and no
+   * origin to fetch it from, so it cannot pass an http check. It is still a
+   * thing the page offered, and the swarm it names is someone else's client's
+   * business (ADR 0011).
+   */
+  const magnet = report.url.startsWith('magnet:');
+  if (!magnet && !report.url.startsWith('http')) return null;
 
   /*
    * The rewrite runs before anything is measured, because it can change the
@@ -74,7 +81,7 @@ export function build(
    */
   const url = rewrite(report.url);
   const mime = report.mime ?? guessMime(url);
-  const kind = isManifestUrl(url) ? 'stream' : classify(url, mime);
+  const kind = magnet ? 'torrent' : isManifestUrl(url) ? 'stream' : classify(url, mime);
   /*
    * Protected content is kept even when it classifies as nothing. Dropping it
    * reported a correctly handled encrypted response as a detection failure, and

@@ -31,6 +31,7 @@
   --kind-audio: #8a4f14;
   --kind-stream: #1c6a86;
   --kind-document: #56545f;
+  --kind-torrent: #7a5a10;
 
   --scrim: rgb(20 19 26 / 40%);
 
@@ -71,6 +72,7 @@
   --kind-audio: #f0b26b;
   --kind-stream: #7fd0e8;
   --kind-document: #aaa7b5;
+  --kind-torrent: #e0c268;
 
   --scrim: rgb(0 0 0 / 55%);
 
@@ -102,6 +104,7 @@
     --kind-audio: #f0b26b;
     --kind-stream: #7fd0e8;
     --kind-document: #aaa7b5;
+    --kind-torrent: #e0c268;
 
     --scrim: rgb(0 0 0 / 55%);
     --focus: #8ab4ff;
