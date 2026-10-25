@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.2.0
+
+### Added
+
+**Torrent pointers are a media kind.** `.torrent` files and magnet links were
+invisible: the extension had no entry for either, so a page offering a torrent
+showed nothing. Both are detected now — a `.torrent` by its extension and by
+the `application/x-bittorrent` content type the server sends, a magnet from
+the page's own links — and both are listed, saved and copied. A `.torrent`
+saves byte-for-byte through the download manager; a magnet is the pointer
+itself, so saving hands it to whatever the operating system opens it with.
+
+The preview parses the pointer and shows what is actually in it: the name,
+the info hash, the size, the file list and the trackers. A magnet needs no
+fetch at all — the URI is the data — and a `.torrent` is read once, when the
+sheet opens. The boundary is recorded in
+[ADR 0011](docs/adr/0011-torrents-are-pointers-not-downloads.md): the pointer
+is read and shown, and the swarm it names is never joined. There is no
+BitTorrent client here, on purpose — joining one would break the promise that
+nothing leaves the machine except requests to pages the user is on, the
+platform has no socket API for it, and the store position that refuses DRM
+would not survive the combination.
+
+Verified by new unit tests over the bencode reader (including the info-hash
+span, pinned against a fixture captured from a live release) and by the
+end-to-end run, which now serves a real `.torrent` and a magnet and checks
+that both are listed and that both preview their metadata.
+
 ## 1.1.0
 
 ### Fixed
