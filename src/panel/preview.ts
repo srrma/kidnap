@@ -12,6 +12,7 @@ import { displayHost, fileNameOf } from '../core/url';
 import { bytes, duration, el, toast } from './dom';
 import { fontSpecimen } from './font';
 import { sheet } from './sheet';
+import { torrentPanel } from './torrent';
 
 export function openPreview(
   item: MediaItem,
@@ -90,6 +91,14 @@ function mediaElement(item: MediaItem, onRelease: (dispose: () => void) => void)
     const specimen = fontSpecimen(item);
     onRelease(specimen.dispose);
     return specimen.node;
+  }
+
+  if (item.kind === 'torrent') {
+    /*
+     * The pointer is read and shown; the swarm it names is not joined. A
+     * magnet needs no fetch at all, and a .torrent is read once, on open.
+     */
+    return torrentPanel(item);
   }
 
   if (item.kind === 'document') {

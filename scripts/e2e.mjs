@@ -14,6 +14,7 @@
  */
 
 import {
+  copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -118,6 +119,8 @@ const PAGE = `<!doctype html>
     <div class="tile"></div>
     <img id="lazy" data-src="/lazy.png" alt="lazy" />
     <a id="notes" href="/notes.txt" download>notes</a>
+    <a id="magnet" href="magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&amp;dn=E2E+fixture+torrent">magnet</a>
+    <a id="torrent" href="/fixture.torrent">torrent</a>
     <script>
       /* A file the page asks for and never puts in the document. Only the
          network observer can find this one. */
@@ -142,6 +145,7 @@ const TYPES = {
   '.wav': 'audio/wav',
   '.txt': 'text/plain; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.torrent': 'application/x-bittorrent',
 };
 
 function serve(directory) {
@@ -238,6 +242,12 @@ writeFileSync(join(site, 'lazy.png'), photo(100, 100));
 writeFileSync(join(site, 'fetched.png'), photo(200, 120));
 writeFileSync(join(site, 'sound.wav'), tone());
 writeFileSync(join(site, 'notes.txt'), 'a note\n');
+/* A real torrent captured from a live release, so the preview parses
+   something a BitTorrent tool would recognise, not a hand-made shape. */
+copyFileSync(
+  resolve(root, 'tests/fixtures/ubuntu-24.04.3-desktop-amd64.iso.torrent'),
+  join(site, 'fixture.torrent'),
+);
 
 const { server, port, seen } = await serve(site);
 const origin = `http://127.0.0.1:${port}`;
@@ -324,6 +334,11 @@ try {
   check(
     'the list holds an image, a video and a file',
     ['image', 'video', 'document'].every((kind) => listed.kinds.includes(kind)),
+    listed.kinds.join(','),
+  );
+  check(
+    'the list holds the torrent pointers',
+    listed.kinds.includes('torrent') && listed.names.includes('E2E fixture torrent'),
     listed.kinds.join(','),
   );
 
@@ -461,6 +476,57 @@ try {
   await panel.waitForTimeout(400);
   const closed = await panel.evaluate(() => document.querySelector('dialog.sheet') === null);
   check('Escape closes it', closed);
+
+  /* The torrent previews: a .torrent is fetched once and parsed, and a magnet
+     needs no fetch at all. The parsed name is the proof the metadata is real —
+     it comes from inside the bencode, not from the URL. */
+  const torrentPreview = await panel.evaluate(async () => {
+    const rows = [...document.querySelectorAll('.row')];
+    const row = rows.find(
+      (r) => r.querySelector('.row-name')?.textContent === 'fixture.torrent',
+    );
+    const opener = row?.querySelector('.row-open');
+    if (!opener) return { error: 'no torrent row' };
+    opener.click();
+    for (let i = 0; i < 25; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      if (document.querySelector('dialog.sheet .torrent-view')) break;
+    }
+    const view = document.querySelector('dialog.sheet .torrent-view');
+    return {
+      name: view?.querySelector('.meta dd')?.textContent ?? '',
+      hash: view?.querySelector('.torrent-hash')?.textContent ?? '',
+      note: view?.querySelector('.torrent-note')?.textContent ?? '',
+    };
+  });
+  check(
+    'a .torrent previews its parsed metadata and info hash',
+    torrentPreview.name === 'ubuntu-24.04.3-desktop-amd64.iso' &&
+      /^[0-9a-f]{40}$/.test(torrentPreview.hash ?? '') &&
+      (torrentPreview.note ?? '').includes('torrent client'),
+    `${torrentPreview.name} ${torrentPreview.hash || torrentPreview.error || ''}`,
+  );
+  await panel.keyboard.press('Escape');
+  await panel.waitForTimeout(400);
+
+  const magnetPreview = await panel.evaluate(async () => {
+    const rows = [...document.querySelectorAll('.row')];
+    const row = rows.find(
+      (r) => r.querySelector('.row-name')?.textContent === 'E2E fixture torrent',
+    );
+    const opener = row?.querySelector('.row-open');
+    if (!opener) return { error: 'no magnet row' };
+    opener.click();
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    return { hash: document.querySelector('dialog.sheet .torrent-hash')?.textContent ?? '' };
+  });
+  check(
+    'a magnet previews without fetching anything',
+    magnetPreview.hash === '0123456789abcdef0123456789abcdef01234567',
+    magnetPreview.hash || magnetPreview.error || '',
+  );
+  await panel.keyboard.press('Escape');
+  await panel.waitForTimeout(400);
 
   /* The settings sheet */
   const settingsUi = await panel.evaluate(async () => {
