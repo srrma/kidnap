@@ -157,6 +157,10 @@ No DRM, no paywall, no authentication bypass. Content that a site encrypts for
 delivery is marked **Protected**, and the download control is disabled with a
 reason. This is a deliberate position, not a missing feature.
 
+Torrents are pointers, not downloads. `.torrent` files and magnet links are
+detected, previewed, saved and copied — the swarm they name is never joined.
+The reasoning is in [ADR 0011](docs/adr/0011-torrents-are-pointers-not-downloads.md).
+
 The full list of constraints is in [LIMITATIONS.md](LIMITATIONS.md).
 
 ## Permissions

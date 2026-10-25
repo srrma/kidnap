@@ -22,6 +22,24 @@ finding.
 Where the real source cannot be resolved, the media will not appear at all. A
 MediaRecorder capture path was left out rather than shipped half-wired.
 
+## Torrent pointers
+
+`.torrent` files and magnet links are detected, listed and previewed; the
+swarm they name is never joined. There is no BitTorrent client here, by
+position rather than by omission — see
+[ADR 0011](docs/adr/0011-torrents-are-pointers-not-downloads.md) for the
+privacy, platform and review reasoning. Saving a `.torrent` hands the file to
+the download manager; saving a magnet hands the URI to whatever the operating
+system opens it with.
+
+The preview reads the metadata only: name, info hash, size, file list,
+trackers. It never reads pieces and never talks to a tracker or a peer.
+
+One thing worth knowing: a magnet URI can carry a private tracker's passkey
+inside a `tr` parameter. It is visible in the row and in the copy, because
+that is what the URI is, and the JSON export redacts it along with every other
+query value. A magnet pasted somewhere public may share more than the hash.
+
 ## Links that expire
 
 CDN and API URLs routinely carry time-limited tokens, and the query string is
