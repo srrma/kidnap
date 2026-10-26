@@ -25,7 +25,7 @@ describe('the bencode decoder', () => {
     const input = text('i42e4:spaml3:aee');
     const root = decodeBencode(input);
     expect(root).not.toBeNull();
-    if (!root || root.value.t !== 'list') return;
+    if (root?.value.t !== 'list') return;
     expect(root.value.items).toHaveLength(2);
     expect(bencodeText(root.value.items[0]!, input)).toBe('spam');
     expect(root.value.items[1]).toMatchObject({ t: 'int', value: 42 });
@@ -48,7 +48,7 @@ describe('the bencode decoder', () => {
   it('keeps spans so encoded bytes can be hashed verbatim', () => {
     const input = text('d4:infod4:name4:testee');
     const root = decodeBencode(input);
-    if (!root || root.value.t !== 'dict') return;
+    if (root?.value.t !== 'dict') return;
     const info = root.value.entries.get('info');
     expect(info?.start).toBe(7);
     expect(info?.end).toBe(21);

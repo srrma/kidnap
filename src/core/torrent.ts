@@ -97,7 +97,7 @@ export function decodeBencode(
         return { value: { t: 'dict', entries, start, end: pos + 1 }, next: pos + 1 };
       }
       const key = decodeBencode(input, pos, depth + 1);
-      if (!key || key.value.t !== 'bytes') return null;
+      if (key?.value.t !== 'bytes') return null;
       const value = decodeBencode(input, key.next, depth + 1);
       if (!value) return null;
       entries.set(utf8.decode(input.subarray(key.value.start, key.value.end)), value.value);
@@ -139,7 +139,7 @@ export interface TorrentSummary {
  */
 export function readTorrent(input: Uint8Array): TorrentSummary | null {
   const root = decodeBencode(input);
-  if (!root || root.value.t !== 'dict') return null;
+  if (root?.value.t !== 'dict') return null;
 
   const summary: TorrentSummary = { files: [], trackers: [], infoBytes: null };
 
