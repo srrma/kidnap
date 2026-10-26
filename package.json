@@ -1,6 +1,6 @@
 {
   "name": "kidnap",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Detect, preview and download media from any page. Runs entirely on your machine.",
   "license": "GPL-3.0-or-later",
   "private": true,

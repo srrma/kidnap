@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2.2
+
+### Fixed
+
+**The export redacts every url it carries, however deeply it is nested.** The
+redaction pass looked only at the top-level url fields of an item. The
+renditions of one post hang off the item as variants, and every variant's url
+kept its full query string: live CDN signature tokens, user ids and routing
+parameters riding along in the most likely thing in this extension to be
+pasted somewhere public. The pass now walks the whole export and redacts the
+query of every string that parses as a url with one, whatever the key and
+whatever the depth. Prose and queryless paths are untouched, and a magnet's
+query — passkey included — was already redacted at the top level and still is.
+
 ## 1.2.1
 
 ### Fixed
