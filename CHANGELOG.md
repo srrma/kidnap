@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.1
+
+### Fixed
+
+**The list holds its scroll.** Every render detached the scrolling list from
+the document and emptied it, which threw the scroll position away and forced
+every row to be rebuilt from scratch — the keyed row-reuse the panel was
+built around never actually ran. Renders arrive on a two-second poll and on
+every detection burst, so the list snapped back to the top within seconds of
+any scroll. The rows are reconciled in place now, and only the chrome above
+and below the list is swapped: the reuse machinery works as designed, and a
+video poster is no longer re-attached on every render. Found by hand on a
+long list; the end-to-end run now scrolls the list across three renders and
+checks that it stays.
+
 ## 1.2.0
 
 ### Added
