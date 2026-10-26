@@ -605,6 +605,37 @@ try {
   const picked = await panel.evaluate(() => document.querySelectorAll('.row-pick').length);
   check('pointing at a picture lights up its row', picked > 0, `${picked} rows lit`);
 
+  /* The list must hold its scroll across renders. The panel re-renders on a
+     two-second poll and on every detection burst, so a render that detached
+     the list would snap the user back to the top within seconds of any
+     scroll. Two picker toggles force two renders; the poll adds a third. */
+  await panel.setViewportSize({ width: 800, height: 420 });
+  await panel.waitForTimeout(400);
+  const scroll = await panel.evaluate(async () => {
+    const list = document.querySelector('.list');
+    if (!list) return { error: 'no list' };
+    list.scrollTop = 220;
+    const before = list.scrollTop;
+    const togglePicker = async () => {
+      const button = [...document.querySelectorAll('button')].find((b) =>
+        /point at a picture/i.test(b.getAttribute('aria-label') ?? ''),
+      );
+      button?.click();
+      await new Promise((resolve) => setTimeout(resolve, 150));
+    };
+    await togglePicker();
+    await togglePicker();
+    await new Promise((resolve) => setTimeout(resolve, 2400));
+    return { before, after: list.scrollTop };
+  });
+  check(
+    'the list holds its scroll across renders',
+    (scroll.before ?? 0) >= 200 && Math.abs((scroll.after ?? 0) - (scroll.before ?? 0)) < 5,
+    `scrollTop ${scroll.before} -> ${scroll.after}`,
+  );
+  await panel.setViewportSize({ width: 1280, height: 900 });
+  await panel.waitForTimeout(300);
+
   /* Saving a file */
   const savedFile = await panel.evaluate(async (id) => {
     const rows = [...document.querySelectorAll('.row')];

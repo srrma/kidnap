@@ -138,6 +138,9 @@ async function read(): Promise<void> {
       el('div', { class: 'state-detail' }, [String(error)]),
     ]);
     clear(listElement);
+    /* The row map must forget the nodes this list just dropped, or the next
+       render would re-adopt detached elements. */
+    renderedRows.clear();
     listElement.append(holder);
   }
 }
@@ -270,6 +273,20 @@ function counts(rows: MediaItem[]): Record<Filter, number> {
   return base;
 }
 
+/*
+ * The chrome above and below the list is swapped on every render, but the
+ * list itself is never detached and never emptied: the rows are reconciled in
+ * place against the nodes already there. Detaching the list was what lost the
+ * scroll position — a panel that snapped back to the top within two seconds
+ * of any scroll, on the poll alone, however carefully the rows were rebuilt
+ * afterwards. Swapping only the placeholder lets a render move the list
+ * between its empty state and its rows without a rebuild.
+ */
+let headerElement: HTMLElement | null = null;
+let filtersElement: HTMLElement | null = null;
+let selectionElement: HTMLElement | null = null;
+let queueElement: HTMLElement | null = null;
+
 function render(): void {
   const items = visible();
   /*
@@ -280,25 +297,47 @@ function render(): void {
    */
   const tabCounts = counts(state.rows);
 
-  clear(root);
+  const nextHeader = header(items);
+  if (headerElement) headerElement.replaceWith(nextHeader);
+  else root.append(nextHeader);
+  headerElement = nextHeader;
 
-  root.append(header(items));
-  root.append(filters(tabCounts));
+  const nextFilters = filters(tabCounts);
+  if (filtersElement) filtersElement.replaceWith(nextFilters);
+  else root.append(nextFilters);
+  filtersElement = nextFilters;
 
-  if (state.selecting) root.append(selectionBar(items));
-
-  const list = listElement;
-  for (const node of renderedRows.values()) releaseRow(node);
-  renderedRows.clear();
-  clear(list);
+  if (selectionElement) {
+    selectionElement.remove();
+    selectionElement = null;
+  }
+  if (state.selecting) {
+    selectionElement = selectionBar(items);
+    listElement.before(selectionElement);
+  }
 
   const placeholder = stateView(items);
-  if (placeholder) list.append(placeholder);
-  reconcile(list, items);
-  root.append(list);
+  const existingState = listElement.querySelector('.state');
+  if (placeholder) {
+    if (existingState) existingState.replaceWith(placeholder);
+    else listElement.prepend(placeholder);
+  } else {
+    existingState?.remove();
+  }
 
-  const queue = renderQueue();
-  if (queue) root.append(queue);
+  reconcile(listElement, items);
+
+  if (!listElement.isConnected) root.append(listElement);
+
+  const nextQueue = renderQueue();
+  if (queueElement) {
+    queueElement.remove();
+    queueElement = null;
+  }
+  if (nextQueue) {
+    root.append(nextQueue);
+    queueElement = nextQueue;
+  }
 
   /* The row the pointer is over may have arrived since the last message. */
   markHovered(false);
