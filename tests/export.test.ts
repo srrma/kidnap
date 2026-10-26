@@ -38,6 +38,52 @@ describe('the export', () => {
     expect(body).not.toContain('"foundAt"');
   });
 
+  it('redacts the url of every variant, not only the top-level fields', () => {
+    const body = toJson([
+      {
+        url: 'https://c.example/a.mp4?token=secret',
+        variants: [
+          { url: 'https://c.example/low.mp4?token=lowsecret', bitrate: 256 },
+          { url: 'https://c.example/high.mp4?sig=highsecret', bitrate: 2000 },
+        ],
+      },
+    ]);
+    expect(body).not.toContain('secret');
+    expect(body).toContain('token=REDACTED');
+    expect(body).toContain('sig=REDACTED');
+    expect(body).toContain('bitrate');
+  });
+
+  it('redacts a url nested in objects at any depth', () => {
+    const body = toJson([
+      { extra: { inner: { link: 'https://c.example/a?session=deepsecret' } } },
+    ]);
+    expect(body).not.toContain('deepsecret');
+    expect(body).toContain('session=REDACTED');
+  });
+
+  it('leaves prose and queryless paths alone', () => {
+    const body = toJson([
+      {
+        name: 'a?b=c',
+        caption: 'see https://c.example/post for more',
+        url: 'https://c.example/a.jpg',
+      },
+    ]);
+    expect(body).toContain('a?b=c');
+    expect(body).toContain('see https://c.example/post for more');
+  });
+
+  it('redacts a magnet, passkey included, like any other query value', () => {
+    const body = toJson([
+      {
+        url: 'magnet:?xt=urn:btih:abc&tr=http%3A%2F%2Ft.example%2Fannounce%3Fpasskey%3Dpasssecret',
+      },
+    ]);
+    expect(body).not.toContain('passsecret');
+    expect(body).toContain('tr=REDACTED');
+  });
+
   it('sorts the rows so two exports of one list compare equal', () => {
     const body = toJson([
       { url: 'https://c.example/b.jpg' },
