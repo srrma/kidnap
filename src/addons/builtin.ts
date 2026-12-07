@@ -27,10 +27,12 @@ import type { AddonSpec, MediaSpec, RuleSpec } from '../core/types';
  * again. A single rule only covers one of them, so a surface with no rule of
  * its own contributes nothing however busy the page is.
  *
- * Two shapes matter:
+ * Three shapes matter, and all three are kept because a response captured
+ * today is not the response a saved fixture holds:
  *
- *   sibling   the media hangs beside the text: result.extended_entities
- *   nested    the media hangs inside the text:   result.legacy.extended_entities
+ *   sibling   media beside the text: result.extended_entities
+ *   nested    media inside the text: result.legacy.extended_entities
+ *   current   media on the result:   result.media_entities2
  *
  * The difference moves the tweet one step further away in the nested shape, so
  * every caret count in the nested spec is one higher than in the sibling one.
@@ -151,6 +153,82 @@ const X_PHOTO_NESTED: MediaSpec = {
   postUrl: { template: 'https://x.com/i/status/{id}', values: { id: '^^id_str' } },
 };
 
+/*
+ * The current shape, captured from a live HomeTimeline in December 2026.
+ *
+ * The media object itself did not change: it still carries `media_url_https`,
+ * `original_info`, `type` and `video_info.variants`. What changed is where it
+ * lives. A tweet result now holds `media_entities2` directly rather than an
+ * `extended_entities` inside `legacy`, the entry wrapper is `content.content`
+ * rather than `content.itemContent`, and the tweet's own fields moved to
+ * `details.full_text`, `details.created_at_ms` and `rest_id`.
+ *
+ * The wrapper is written both ways because the two spellings were seen on
+ * different surfaces of the same site at the same time.
+ */
+const X_CURRENT_TIMELINES = [
+  'data.home.home_timeline_urt.instructions[].entries[].content',
+  'data.bookmark_timeline_v2.timeline.instructions[].entries[].content',
+  'data.search_by_raw_query.search_timeline.timeline.instructions[].entries[].content',
+  'data.user.result.timeline.timeline.instructions[].entries[].content',
+  'data.explore_page.body.initialTimeline.timeline.timeline.instructions[].entries[].content',
+  'data.threaded_conversation_with_injections_v2.instructions[].entries[].content',
+];
+
+/** Every path seen to end at one tweet result. */
+const X_CURRENT = [
+  'data.tweetResult.result',
+  'data.threaded_conversation.instructions[].entries[].content.itemContent.item',
+  ...X_CURRENT_TIMELINES.flatMap((prefix) => [
+    `${prefix}.itemContent.tweet_results.result`,
+    `${prefix}.content.tweet_results.result`,
+  ]),
+  /* A profile timeline lists some entries as items instead of entries. */
+  'data.user.result.timeline.timeline.instructions[].entries[].content.items[].item.itemContent.tweet_results.result',
+];
+
+/*
+ * The ladder, from a variant in `video_info.variants` of the current shape:
+ *
+ *   ^    video_info   duration
+ *   ^^   media        id, poster frame, alt text, original_info dimensions
+ *   ^^^  the tweet    author on it, its text, date and id
+ */
+const X_CURRENT_VIDEO: MediaSpec = {
+  url: 'url',
+  mime: 'content_type',
+  bitrate: 'bitrate',
+  width: '^^original_info.width',
+  height: '^^original_info.height',
+  duration: '^duration_millis',
+  group: '^^id_str',
+  thumbnail: '^^media_url_https',
+  alt: '^^ext_alt_text',
+  caption: '^^^details.full_text',
+  author: '^^^core.user_results.result.core.name',
+  published: '^^^details.created_at_ms',
+  postId: '^^^rest_id',
+  postUrl: { template: 'https://x.com/i/status/{id}', values: { id: '^^^rest_id' } },
+  timeFormat: 'epoch-millis',
+};
+
+const X_CURRENT_PHOTO: MediaSpec = {
+  /* The same guard as the older shapes: a video carries a poster in the same
+     field, and without this every video arrives twice. */
+  when: { path: 'type', equals: 'photo' },
+  url: 'media_url_https',
+  width: 'original_info.width',
+  height: 'original_info.height',
+  group: 'id_str',
+  alt: 'ext_alt_text',
+  caption: '^details.full_text',
+  author: '^core.user_results.result.core.name',
+  published: '^details.created_at_ms',
+  postId: '^rest_id',
+  postUrl: { template: 'https://x.com/i/status/{id}', values: { id: '^rest_id' } },
+  timeFormat: 'epoch-millis',
+};
+
 const xRules: RuleSpec[] = [
   ...X_SIBLING.flatMap((prefix) => [
     { at: `${prefix}.extended_entities.media[].video_info.variants[]`, media: X_VIDEO },
@@ -159,6 +237,10 @@ const xRules: RuleSpec[] = [
   ...withQuoted(X_NESTED).flatMap((prefix) => [
     { at: `${prefix}.extended_entities.media[].video_info.variants[]`, media: X_VIDEO_NESTED },
     { at: `${prefix}.extended_entities.media[]`, media: X_PHOTO_NESTED },
+  ]),
+  ...X_CURRENT.flatMap((prefix) => [
+    { at: `${prefix}.media_entities2[].video_info.variants[]`, media: X_CURRENT_VIDEO },
+    { at: `${prefix}.media_entities2[]`, media: X_CURRENT_PHOTO },
   ]),
 ];
 
@@ -334,7 +416,12 @@ export const BUILTIN_ADDONS: readonly AddonSpec[] = [
     id: 'x',
     name: 'X / Twitter',
     hosts: ['x.com', 'twitter.com'],
-    apiPaths: ['/i/api/'],
+    /*
+     * `/i/api/` is the path X used for years and `/graphql/` is the one it
+     * serves from api.x.com now. Both are kept: a response captured under the
+     * old prefix is still evidence, and the fixture suite runs on it.
+     */
+    apiPaths: ['/i/api/', '/graphql/'],
     /*
      * No URL rewrite here, deliberately.
      *
