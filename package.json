@@ -4,6 +4,14 @@
   "description": "Detect, preview and download media from any page. Runs entirely on your machine.",
   "license": "GPL-3.0-or-later",
   "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/srrma/kidnap.git"
+  },
+  "homepage": "https://github.com/srrma/kidnap#readme",
+  "bugs": {
+    "url": "https://github.com/srrma/kidnap/issues"
+  },
   "type": "module",
   "engines": {
     "node": ">=22"

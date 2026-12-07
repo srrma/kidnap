@@ -11,7 +11,7 @@ this repository, which is also the best way to know what you are running.
 Requirements: Node 22 or newer.
 
 ```bash
-git clone <the repository>
+git clone https://github.com/srrma/kidnap.git
 cd kidnap
 npm install
 npm run build
