@@ -1,0 +1,187 @@
+{
+  "data": {
+    "search_by_raw_query": {
+      "search_timeline": {
+        "timeline": {
+          "instructions": [
+            {
+              "type": "TimelineAddEntries",
+              "entries": [
+                {
+                  "entryId": "tweet-2108959444495147480",
+                  "content": {
+                    "entryType": "TimelineTimelineItem",
+                    "itemContent": {
+                      "itemType": "TimelineTweet",
+                      "tweet_results": {
+                        "result": {
+                          "__typename": "Tweet",
+                          "rest_id": "2108959444495147480",
+                          "core": {
+                            "user_results": {
+                              "result": {
+                                "core": {
+                                  "name": "sample name",
+                                  "screen_name": "sample handle"
+                                }
+                              }
+                            }
+                          },
+                          "legacy": {
+                            "id_str": "2108959444495147480",
+                            "full_text": "Exclusive | @JZarif mocks Rubio, speechwriter, over anti-Iranian remarks\n\nhttps://t.co/ZGrF0STn8K https://t.co/80zMGiGzZT",
+                            "created_at": "Sat Oct 10 16:34:48 +0000 2026",
+                            "extended_entities": {
+                              "media": [
+                                {
+                                  "id_str": "2108959437968789504",
+                                  "type": "photo",
+                                  "media_key": "3_2108959437968789504",
+                                  "media_url_https": "https://pbs.twimg.com/media/HUSHb2HWUAAXM4z.jpg",
+                                  "original_info": {
+                                    "width": 1280,
+                                    "height": 853
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "entryId": "tweet-2108959440523448383",
+                  "content": {
+                    "entryType": "TimelineTimelineItem",
+                    "itemContent": {
+                      "itemType": "TimelineTweet",
+                      "tweet_results": {
+                        "result": {
+                          "__typename": "Tweet",
+                          "rest_id": "2108959440523448383",
+                          "core": {
+                            "user_results": {
+                              "result": {
+                                "core": {
+                                  "name": "sample name",
+                                  "screen_name": "sample handle"
+                                }
+                              }
+                            }
+                          },
+                          "legacy": {
+                            "id_str": "2108959440523448383",
+                            "full_text": "ये अमित शाह की सड़क नहीं है: केरला भवन जा रहें सांसद जॉन ब्रिटास को पुलिस ने रोका, ज़ोरदार बहस हुई🤔💔😭 #MSAalam \n\n #jantarmantar #protest #delhi #news\nhttps://t.co/nOkaSHBZtx",
+                            "created_at": "Sat Oct 10 16:34:47 +0000 2026",
+                            "extended_entities": {
+                              "media": [
+                                {
+                                  "id_str": "2108796075805208576",
+                                  "type": "video",
+                                  "media_key": "13_2108796075805208576",
+                                  "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2108796075805208576/img/_rUQfGYcxK-a760r.jpg",
+                                  "original_info": {
+                                    "width": 1080,
+                                    "height": 1920
+                                  },
+                                  "video_info": {
+                                    "duration_millis": 155758,
+                                    "variants": [
+                                      {
+                                        "content_type": "application/x-mpegURL",
+                                        "url": "https://video.twimg.com/amplify_video/2108796075805208576/pl/_g3doD1HgClmTWjA.m3u8?tag=29"
+                                      },
+                                      {
+                                        "bitrate": 632000,
+                                        "content_type": "video/mp4",
+                                        "url": "https://video.twimg.com/amplify_video/2108796075805208576/vid/avc1/320x568/HdFjRUjkUmncyQWV.mp4?tag=29"
+                                      },
+                                      {
+                                        "bitrate": 950000,
+                                        "content_type": "video/mp4",
+                                        "url": "https://video.twimg.com/amplify_video/2108796075805208576/vid/avc1/480x852/3Iw6JflJh_DKOvIG.mp4?tag=29"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "entryId": "tweet-2108959432428449996",
+                  "content": {
+                    "entryType": "TimelineTimelineItem",
+                    "itemContent": {
+                      "itemType": "TimelineTweet",
+                      "tweet_results": {
+                        "result": {
+                          "__typename": "Tweet",
+                          "rest_id": "2108959432428449996",
+                          "core": {
+                            "user_results": {
+                              "result": {
+                                "core": {
+                                  "name": "sample name",
+                                  "screen_name": "sample handle"
+                                }
+                              }
+                            }
+                          },
+                          "legacy": {
+                            "id_str": "2108959432428449996",
+                            "full_text": "‘ಪ್ರೇಮದ ಊರಲಿ’ ಸಿನಿಮಾಗೆ ಶುಭ ಹಾರೈಸಿದ ಸಮೃದ್ದಿ ಮಂಜುನಾಥ್‌..! | Guarantee News\n\n  #GoldenStarGanesh #SamruddhiManjunath #PremadaOorali #KannadaCinema #Sandalwood  #EntertainmentNews #KannadaFilmIndustry #kannadanews #radhahiregoudar #guaranteenews #guaranteenewskannada https://t.co/hucF4z0FBe",
+                            "created_at": "Sat Oct 10 16:34:45 +0000 2026",
+                            "extended_entities": {
+                              "media": [
+                                {
+                                  "id_str": "2108958879157776384",
+                                  "type": "video",
+                                  "media_key": "13_2108958879157776384",
+                                  "media_url_https": "https://pbs.twimg.com/amplify_video_thumb/2108958879157776384/img/umwYUUXfAJpc6Uis.jpg",
+                                  "original_info": {
+                                    "width": 1080,
+                                    "height": 1920
+                                  },
+                                  "video_info": {
+                                    "duration_millis": 72705,
+                                    "variants": [
+                                      {
+                                        "content_type": "application/x-mpegURL",
+                                        "url": "https://video.twimg.com/amplify_video/2108958879157776384/pl/WuEqGPIHKCUhaSpJ.m3u8?tag=14"
+                                      },
+                                      {
+                                        "bitrate": 632000,
+                                        "content_type": "video/mp4",
+                                        "url": "https://video.twimg.com/amplify_video/2108958879157776384/vid/avc1/320x568/7uiEb530EBCkVoG_.mp4?tag=14"
+                                      },
+                                      {
+                                        "bitrate": 950000,
+                                        "content_type": "video/mp4",
+                                        "url": "https://video.twimg.com/amplify_video/2108958879157776384/vid/avc1/480x852/wWfuTH67dICM_spz.mp4?tag=14"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
