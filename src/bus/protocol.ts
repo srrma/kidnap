@@ -83,11 +83,6 @@ export interface Messages {
   'assemble:progress': { req: { jobId: string; progress: number; detail?: string }; res: void };
   'assemble:done': { req: { jobId: string; blobUrl: string; filename: string }; res: void };
   'assemble:failed': { req: { jobId: string; error: string }; res: void };
-
-  'font:ttf:done': {
-    req: { id: string; blobUrl?: string; filename: string; error?: string };
-    res: void;
-  };
 }
 
 export type MessageName = keyof Messages;
