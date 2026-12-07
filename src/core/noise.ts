@@ -164,7 +164,9 @@ export function isNoise(input: NoiseInput, level: Strictness, minImageBytes = 0)
   if (!ext && !lowerMime && level === 'strict' && kind !== 'torrent') return true;
 
   if (kind === 'image' && bytes !== undefined) {
-    const floor = lowerMime.includes('svg') ? IMAGE_FLOOR[level].vector : IMAGE_FLOOR[level].raster;
+    const floor = lowerMime.includes('svg')
+      ? IMAGE_FLOOR[level].vector
+      : IMAGE_FLOOR[level].raster;
     if (floor > 0 && bytes < floor) return true;
   }
 

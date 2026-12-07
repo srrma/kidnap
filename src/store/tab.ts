@@ -275,7 +275,10 @@ export function clear(tabId: number): Promise<void> {
      * exist, and keeping them would leave a key behind for every closed tab.
      */
     const stored = await api.storage.session.get(jobsKey(tabId));
-    const survivors = keepLiveJobs(read(stored, jobsKey(tabId), emptyJobs), supportsOffscreen());
+    const survivors = keepLiveJobs(
+      read(stored, jobsKey(tabId), emptyJobs),
+      supportsOffscreen(),
+    );
     if (survivors.streams.length === 0) {
       await api.storage.session.remove(jobsKey(tabId));
     } else {

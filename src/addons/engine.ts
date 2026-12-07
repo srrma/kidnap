@@ -473,7 +473,9 @@ function isUrlValue(value: unknown): boolean {
   if (typeof values !== 'object' || values === null) return false;
 
   const named = values as Record<string, unknown>;
-  const placeholders = [...template.matchAll(/\{([^}]+)\}/g)].map((match) => match[1] as string);
+  const placeholders = [...template.matchAll(/\{([^}]+)\}/g)].map(
+    (match) => match[1] as string,
+  );
 
   /* Every placeholder has to have a value, and every value has to be used. */
   if (!placeholders.every((name) => name in named)) return false;

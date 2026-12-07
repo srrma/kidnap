@@ -63,7 +63,9 @@ const X_NESTED = [
 function withQuoted(paths: readonly string[]): string[] {
   const quoted = paths
     .filter((path) => path.endsWith('.result.legacy'))
-    .map((path) => path.replace('.result.legacy', '.result.quoted_status_result.result.legacy'));
+    .map((path) =>
+      path.replace('.result.legacy', '.result.quoted_status_result.result.legacy'),
+    );
   return [...new Set([...paths, ...quoted])];
 }
 
