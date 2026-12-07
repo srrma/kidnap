@@ -622,6 +622,13 @@ export const BUILTIN_ADDONS: readonly AddonSpec[] = [
     rules: [
       { at: 'resource_response.data[]', media: PINTEREST_PIN },
       { at: 'resource_response.data.results[]', media: PINTEREST_PIN },
+      /*
+       * A single pin, opened directly, answers with `data` as one pin object
+       * rather than a list. The same spec reads it; on a feed response this
+       * path matches the array itself and reads nothing from it, so it cannot
+       * duplicate a row.
+       */
+      { at: 'resource_response.data', media: PINTEREST_PIN },
     ],
   },
 
