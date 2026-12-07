@@ -21,7 +21,9 @@
     "test:watch": "vitest",
     "contrast": "node scripts/contrast.mjs",
     "check:links": "node scripts/check-links.mjs",
-    "verify": "npm run typecheck && npm run lint && npm test && npm run contrast && npm run check:links && npm run build",
+    "check:budget": "node scripts/check-budget.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
+    "verify": "npm run typecheck && npm run lint && npm test && npm run contrast && npm run check:links && npm run build && npm run check:budget",
     "e2e": "node scripts/e2e.mjs"
   },
   "dependencies": {

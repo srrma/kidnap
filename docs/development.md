@@ -24,9 +24,9 @@ npx playwright install chromium
 | `npm run build`         | The Chromium build into `dist/`.                                  |
 | `npm run build:firefox` | The Firefox build, from the same source plus a manifest overlay.  |
 | `npm run watch`         | Rebuild on change.                                                |
-| `npm run verify`        | Typecheck, lint, unit tests, contrast, build.                     |
+| `npm run verify`        | Typecheck, lint, unit tests, contrast, links, build, budget.      |
 | `npm run e2e`           | Drives the built extension in a real Chromium. Run a build first. |
-| `npm run package`       | Both targets zipped into `artifacts/`.                            |
+| `npm run screenshots`   | Regenerates the documentation screenshots. Run a build first.     |
 | `npm run icons`         | Regenerates the icon set from code.                               |
 | `npm run contrast`      | Checks every text pairing against WCAG AA.                        |
 
@@ -40,7 +40,8 @@ file. It ends with a file in the download folder and an add-on reading a JSON
 endpoint. It needs no account and no live site, so it is reproducible.
 
 The page hook is held to an 8 KB gzipped budget, because it is injected into
-every page on every site:
+every page on every site. `npm run check:budget` measures it after a build, and
+`npm run verify` runs that for you:
 
 ```bash
 gzip -c dist/page-hook.js | wc -c

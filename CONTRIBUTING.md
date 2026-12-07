@@ -43,8 +43,9 @@ is: it serves a page with media on it, loads the built extension into a real
 Chromium, and drives the panel the way a person would, ending with a file in
 the download folder.
 
-The page hook is held to an 8 KB gzipped budget by CI, because it is injected
-into every page on every site. Measure before and after touching it:
+The page hook is held to an 8 KB gzipped budget, because it is injected into
+every page on every site. `npm run check:budget` measures it after a build, and
+`npm run verify` runs that for you.
 
 ```bash
 gzip -c dist/page-hook.js | wc -c
