@@ -1,218 +1,114 @@
-# Kidnap
+<div align="center">
+  <img src="docs/images/icon.png" width="96" alt="Kidnap icon" />
+  <h1>Kidnap</h1>
+  <p>Find and save the media a page has already loaded.</p>
+</div>
 
-A browser extension that finds the images, video, audio, streams, documents and
-fonts a page has already loaded, and lets you save them.
+<p align="center">
+  <img alt="License" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" />
+  <img alt="Version" src="https://img.shields.io/badge/version-2.0.0-informational" />
+  <img alt="Chromium" src="https://img.shields.io/badge/Chromium-supported-success" />
+  <img alt="Firefox" src="https://img.shields.io/badge/Firefox-supported-success" />
+  <img alt="Manifest V3" src="https://img.shields.io/badge/Manifest-V3-purple" />
+</p>
+
+<img src="docs/images/panel.png" width="720" alt="The Kidnap panel listing detected media" />
+
+Kidnap is a browser extension for Chromium and Firefox. It collects the
+images, video, audio, streams, documents, fonts and torrent pointers a page has
+already loaded and puts them in one list you can filter, preview and save.
 
 Everything runs on your machine. There is no server, no account and no
-telemetry. Nothing is sent anywhere except to the pages you are already on and
-the media URLs you ask for.
+telemetry.
 
-One request happens without you asking for it. A video row that is on screen
-plays a fraction of a second of the file to draw its picture, so the row can
-show you what it found. It goes to the site you are already looking at, for a
-file that page had already requested to play. It is how a row shows a picture
-instead of a file name.
+## Features
 
-Everything else waits for you. Saving a file is a request, and converting a
-web font to TrueType fetches the font once more, but only when you press the
-button.
+- **Five detection sources.** Network responses, the page's DOM, the page's own
+  fetch/XHR calls, site-specific add-ons, and right-click. One list, merged.
+- **Quality picker.** Several renditions of one post collapse into one row.
+- **Streams, assembled.** HLS and DASH are fetched piece by piece and joined
+  without re-encoding, in the background on Chromium.
+- **Fonts.** Save the web font byte for byte, or convert it to TrueType on
+  Chromium.
+- **Torrent pointers.** `.torrent` files and magnets are previewed and saved;
+  the swarm is never joined.
+- **Protected content stays protected.** Encrypted delivery is marked and the
+  save button is disabled with the reason.
+- **Data-only add-ons.** A site add-on is JSON. It cannot run code, open
+  connections or touch the page.
+- **Private by construction.** No analytics, no remote code, no server. See
+  [Privacy](docs/privacy.md).
 
-Licensed under the GNU GPL v3, or at your option any later version.
+## How it finds things
 
-## Install it
+| Source      | What it catches                                                                                                    |
+| ----------- | ------------------------------------------------------------------------------------------------------------------ |
+| Network     | Every media response the browser receives, by content type and extension.                                          |
+| Document    | `<img>`, `<video>`, `<audio>`, `srcset`, CSS backgrounds, meta tags, lazy attributes, download links. Every frame. |
+| Page hook   | Manifests and segments as the page fetches them, plus endpoint bodies an add-on asked for.                         |
+| Add-ons     | Site APIs, and sites that render their data into the page, mapped by data.                                         |
+| Right-click | Whatever you point at, unfiltered.                                                                                 |
 
-Releases are published as archives for both browsers, each with a checksum and
-an attestation beside it so you can check that it arrived intact and that it
-came from a build of this repository.
+`blob:` URLs are a signal, not an item: they point into the player's memory, so
+seeing one triggers a rescan for the real source.
 
-Building from the source in this repository produces the same extension. It is
-the way to read the code before running it, and it is what anyone reviewing
-this repository should do.
+## Install
 
-## Check what you were given
-
-If you download a release archive rather than building it, do not trust the
-file name or the download count. Each archive is accompanied by two things:
-
-**`SHA256SUMS`** confirms the download arrived intact:
-
-```bash
-shasum -a 256 -c SHA256SUMS
-```
-
-**An attestation** confirms where it came from. It is signed by GitHub through
-Sigstore and recorded in a public transparency log, and it names the commit and
-the workflow run that produced the file. Verifying it needs no trust in the
-person who published the release:
-
-```bash
-gh attestation verify kidnap-2.0.0-chromium.zip --repo srrma/kidnap
-```
-
-The command prints the identity that signed the archive and the source commit.
-If the file was built anywhere but a GitHub Actions run of this repository, at
-a commit that is not the tag, it fails.
-
-Nothing here is a substitute for reading the code. The archives are the same
-bytes as the source, and the source is short enough to read.
-
-## Install it from source
+Requirements: Node 22+.
 
 ```bash
 npm install
 npm run build
 ```
 
-The build writes to `dist/`. Load that directory as an unpacked extension:
+Then load `dist/` as an unpacked extension in Chromium (`chrome://extensions`,
+Developer mode, **Load unpacked**), or `dist/manifest.json` as a temporary
+add-on in Firefox (`about:debugging#/runtime/this-firefox`).
 
-**Chromium.** Open `chrome://extensions`, turn on Developer mode, choose
-**Load unpacked**, and select `dist/`.
+The full guide, including releases and permissions, is in
+[Installation](docs/installation.md).
 
-**Firefox.** Open `about:debugging#/runtime/this-firefox`, choose **Load
-Temporary Add-on**, and pick `dist/manifest.json`.
+## Documentation
 
-A temporary add-on is removed when Firefox closes. To keep one past a restart
-without a store, sign it yourself. Firefox Developer Edition and Nightly accept
-an add-on signed with a certificate you generated, and release Firefox does
-not. Either way the browser warns you that the extension is unsigned, which is
-accurate.
+- [Installation](docs/installation.md)
+- [Using Kidnap](docs/usage.md)
+- [Add-ons](docs/add-ons.md)
+- [Troubleshooting](docs/troubleshooting.md)
+- [Privacy](docs/privacy.md)
+- [Limitations](docs/limitations.md)
+- [Development](docs/development.md)
+- [The specification](docs/spec.md)
+- [Decisions](docs/decisions.md)
+- [Platforms and their last live check](docs/platforms.md)
 
-## How it finds things
+## Screenshots
 
-Three detectors feed one list, from five sources. Each source covers a case
-the others miss, so a page that defeats one usually falls to another.
-
-| Source      | Detected as | What it catches                                                                                                                                          |
-| ----------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Network     | `network`   | Every media response the browser receives, identified by content type and by file extension, along with the size and metadata the server reported.       |
-| Document    | `dom`       | Images, video and audio elements, `srcset` candidates, CSS background images, meta tags, download links and lazy-loaded attributes. Runs in every frame. |
-| Page hook   | `network`   | Media manifests and segments as the page fetches them, plus the JSON bodies of endpoints an add-on asked about.                                          |
-| Add-ons     | `addon`     | Site-specific JSON APIs, and sites that render their data into the page instead, mapped by data rather than code.                                        |
-| Right-click | `dom`       | Whatever you point it at, unfiltered.                                                                                                                    |
-
-`blob:` addresses are treated as a signal rather than an item. A blob URL is a
-pointer into memory that nothing can download, so seeing one means the player
-already assembled something and the real URL is worth looking for.
-
-## Why an add-on cannot run code
-
-An add-on is JSON. It names the hosts to watch, the paths worth intercepting,
-and where inside a response the media URLs live. It cannot call a function,
-reach the network on its own, or touch the page. That limit is what makes it
-reasonable to paste an add-on from a forum post. See [ADDONS.md](ADDONS.md).
-
-Platform APIs change without warning. Every built-in add-on is written against a
-captured response and re-checked against the live site; the record of what each
-one reads today is in [docs/platforms.md](docs/platforms.md).
-
-## Thumbnails
-
-Images show themselves. Video rows show a real frame decoded from the file
-itself, taken a moment in from the start because the first frame is often
-black. Frames are only decoded for rows that have scrolled into view, two at a
-time, because browsers keep a limited number of video decoders alive and each
-decoded frame costs memory.
-
-When an add-on already knows the poster URL that is used instead, which costs
-nothing and works on every CDN. Some sites give the media itself in that field
-rather than a picture of it. A poster that is not a picture is not worth
-requesting, so those rows decode a frame instead.
-
-A poster needs the server to allow the pixels to be read back. A CDN without
-permissive headers taints the frame, and there is no honest way around that,
-so the row keeps a type badge instead. Protected media never gets a poster at
-all, since the download button is disabled and the request would buy nothing.
-
-## Saving a stream
-
-A direct file goes straight to your browser's download manager. A segmented
-stream is fetched piece by piece and joined into one file. Nothing is
-re-encoded, so the saved copy is the same bytes at the quality that was
-streamed.
-
-## Fonts
-
-Adobe Fonts has no catalog API you may call, so its family and collection
-pages are read directly. Every variation in the catalog appears in the panel,
-named for what it is, with the designer and the family it belongs to.
-
-Fonts are offered twice. **Save** gives you the file the server sent, byte for
-byte. **TTF** converts it to TrueType, which is what Windows will install,
-since the web format is not an installable font there. The conversion is a
-repackaging: the outlines, names and metrics carry across unchanged.
-
-The conversion runs in a sandboxed page, because the only library that can do
-it needs an `eval` that Manifest V3 forbids in an extension page. That is
-Chromium only; see [LIMITATIONS.md](LIMITATIONS.md).
+| Dark                                                                  | Preview sheet                                                             | Narrow panel                                                              |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| <img src="docs/images/panel-dark.png" width="320" alt="Dark theme" /> | <img src="docs/images/panel-sheet.png" width="320" alt="Preview sheet" /> | <img src="docs/images/panel-narrow.png" width="200" alt="Narrow panel" /> |
 
 ## What it will not do
 
-No DRM, no paywall, no authentication bypass. Content that a site encrypts for
-delivery is marked **Protected**, and the download control is disabled with a
-reason. This is a deliberate position, not a missing feature.
+No DRM, paywall or authentication bypass. No joining torrent swarms. No Safari.
+No reading of page globals or scraping client ids out of bundles. The full list
+is in [Limitations](docs/limitations.md).
 
-Torrents are pointers, not downloads. `.torrent` files and magnet links are
-detected, previewed, saved and copied -- the swarm they name is never joined.
-See [docs/decisions.md](docs/decisions.md).
+## Help and discussion
 
-The full list of constraints is in [LIMITATIONS.md](LIMITATIONS.md).
-
-## Permissions
-
-- `webRequest`. Reads response headers, so media is recognized by the content
-  type the server sent. Nothing is blocked or modified.
-- `storage`. Keeps the media found for the tab, the settings, and your
-  add-ons.
-- `downloads`. Saves files.
-- `contextMenus`. The right-click entry.
-- `sidePanel`. Chromium only, for the panel. Firefox uses `sidebar_action` and
-  does not ask for it.
-- `offscreen`. Chromium only, so a long stream assembly keeps running when the
-  panel is closed.
-- `<all_urls>`. Detection works on any site. You can mute individual hosts in
-  Settings, which switches detection off there.
-
-## Layout
-
-- `src/core/`. Pure logic: classification, filtering, URLs, filenames.
-- `src/addons/`. The add-on engine and the built-in add-ons.
-- `src/bus/`. The typed message contract.
-- `src/store/`. Per-tab storage and settings.
-- `src/background/`. The service worker: detection, jobs, menus.
-- `src/content/`. DOM sweeping and the page-world hook.
-- `src/offscreen/`. Stream assembly.
-- `src/sandbox/`. The font converter.
-- `src/panel/`. The side panel, opened from the toolbar icon.
-
-## Development
-
-```bash
-npm run verify
-npm run e2e
-npm run package
-```
-
-`npm run verify` typechecks, lints, tests and builds. `npm run e2e` drives the
-built extension in a real browser. `npm run package` zips both targets into
-`artifacts/`.
-
-`npm run verify` proves the rules are right. `npm run e2e` proves the product
-is: it serves its own page from a local server, loads the built extension into a
-real Chromium, and drives the panel the way a person would. It ends with a
-file in the download folder and an add-on reading a JSON endpoint. It needs no
-account and no live site, so its result is reproducible.
-
-The extension has to be reloaded in the browser after a rebuild. Console output
-lands in three different places depending on which context logged it: the
-service worker console, the content script console under the frame you are
-inspecting, and the page console for the page hook.
+- Bugs and feature requests: [Issues](https://github.com/srrma/kidnap/issues).
+- Questions and general discussion:
+  [Discussions](https://github.com/srrma/kidnap/discussions).
+- Before reporting a platform that shows nothing, check
+  [Troubleshooting](docs/troubleshooting.md) and
+  [Platforms](docs/platforms.md) -- a site changing its API is a known
+  failure mode, and a captured response is what fixes it.
 
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) first. In short: `src/core/` stays pure,
-the message contract is the only place a payload shape is declared, and every
-change runs `npm run verify`.
+Read [CONTRIBUTING.md](CONTRIBUTING.md). In short: `src/core/` stays pure, the
+message contract is the only place a payload shape is declared, add-ons are
+data, and every change runs `npm run verify`.
 
 ## License
 
-GPL v3, or at your option any later version. See [LICENSE](LICENSE).
+GPL-3.0-or-later. See [LICENSE](LICENSE).

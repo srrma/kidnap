@@ -3,7 +3,7 @@
 This document records what the rebuilt extension is, which choices were made,
 and why. It is the contract the implementation and the verification are
 measured against. Decisions that changed later live in
-[docs/decisions.md](docs/decisions.md), not here; this file states the position
+[decisions.md](decisions.md), not here; this file states the position
 as built.
 
 This is the third recorded rebuild of Kidnap. The previous implementation is

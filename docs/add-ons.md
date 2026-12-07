@@ -7,7 +7,7 @@ worst it can do is produce rows you did not want.
 
 The format below is the contract. The method for writing one that actually
 matches a site -- capture first, never guess a path -- is in
-[`skills/kidnap-addon/SKILL.md`](skills/kidnap-addon/SKILL.md).
+[`skills/kidnap-addon/SKILL.md`](../skills/kidnap-addon/SKILL.md).
 
 ## The shape
 
@@ -189,7 +189,7 @@ tweet's `legacy`, and currently on the tweet result as `media_entities2`. All
 three rule sets ship, because a response captured today is not the response a
 saved fixture holds. TikTok differs in another way: the same field holds a
 plain string on one surface and a list on another, so both shapes are written.
-See [platforms.md](docs/platforms.md).
+See [platforms.md](platforms.md).
 
 ## Adding a built-in one
 
@@ -200,7 +200,7 @@ See [platforms.md](docs/platforms.md).
    including that variants share a `group`.
 4. Run `npm run verify`.
 5. Check it against the live site if you can, and record that in
-   [platforms.md](docs/platforms.md).
+   [platforms.md](platforms.md).
 
 The fixture is the point. Platform APIs change without warning, and a fixture
 turns that silent breakage into a failing test.
@@ -224,4 +224,4 @@ Reload the page after saving an add-on.
 - Cannot download anything. They produce rows; saving is a separate step.
 
 Those are real gaps, and they are the reason some sites are not supported. See
-[LIMITATIONS.md](LIMITATIONS.md).
+[limitations.md](limitations.md).

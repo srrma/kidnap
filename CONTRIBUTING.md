@@ -13,9 +13,9 @@ it once that is fixed upstream.
 
 ## Before you change anything
 
-Read `DESIGN.md`, `SPEC.md` and `docs/decisions.md`. They record decisions and
-the reasons, which is usually faster than working out why something is the way
-it is.
+Read `docs/design.md`, `docs/spec.md` and `docs/decisions.md`. They record
+decisions and the reasons, which is usually faster than working out why
+something is the way it is.
 
 ## Rules that are not negotiable
 

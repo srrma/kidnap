@@ -48,13 +48,13 @@ English
 
 ## Graphics & Assets
 
-| Asset                 | Dimensions          | Status           | Filename                    |
-| --------------------- | ------------------- | ---------------- | --------------------------- |
-| Store Icon [REQUIRED] | 128×128 PNG         | ✅ Ready         | `icons/128.png`             |
-| Screenshot 1          | 1280×800 or 640×400 | 🟡 Needs capture | `artifacts/panel.png`       |
-| Screenshot 2          | 1280×800 or 640×400 | 🟡 Needs capture | `artifacts/panel-dark.png`  |
-| Screenshot 3          | 1280×800 or 640×400 | 🟡 Needs capture | `artifacts/panel-sheet.png` |
-| Small Promo Tile      | 440×280             | ⬜ Not created   |                             |
+| Asset                 | Dimensions          | Status           | Filename                      |
+| --------------------- | ------------------- | ---------------- | ----------------------------- |
+| Store Icon [REQUIRED] | 128×128 PNG         | ✅ Ready         | `icons/128.png`               |
+| Screenshot 1          | 1280×800 or 640×400 | 🟡 Needs capture | `docs/images/panel.png`       |
+| Screenshot 2          | 1280×800 or 640×400 | 🟡 Needs capture | `docs/images/panel-dark.png`  |
+| Screenshot 3          | 1280×800 or 640×400 | 🟡 Needs capture | `docs/images/panel-sheet.png` |
+| Small Promo Tile      | 440×280             | ⬜ Not created   |                               |
 
 ### Screenshot Notes
 

@@ -7,7 +7,7 @@ description: Use when adding, fixing, or reviewing a Kidnap add-on in src/addons
 # Writing a Kidnap add-on
 
 Add-ons are JSON that maps a site's responses onto media rows. The format is in
-[ADDONS.md](../../ADDONS.md). This is about the part the format cannot tell
+[docs/add-ons.md](../../docs/add-ons.md). This is about the part the format cannot tell
 you: how to know the rule is right.
 
 ## The one rule
@@ -133,4 +133,4 @@ npm run e2e             # the built extension, in a real browser
 ```
 
 Then update `docs/platforms.md` and, if the shape needs explaining,
-`ADDONS.md`.
+`docs/add-ons.md`.
