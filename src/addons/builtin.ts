@@ -609,6 +609,49 @@ export const BUILTIN_ADDONS: readonly AddonSpec[] = [
   },
 
   {
+    /*
+     * Behance's feed is also rendered into the page: captured live, the
+     * project entities sit in one inline JSON script, under
+     * `activity.foryou`, and the /v3/graphql calls carry viewer flags and ads
+     * rather than the feed. This add-on reads that script; the one above reads
+     * the API for the surfaces that still use it.
+     *
+     * `publishedOn` is epoch seconds here, where the API spelling of the same
+     * field was an ISO string, so the time format is part of the rule.
+     */
+    id: 'behance-page',
+    name: 'Behance (rendered page)',
+    hosts: ['behance.net'],
+    embedded: { start: '{"gates":', end: '</script>' },
+    rules: [
+      {
+        at: 'activity.foryou.forYouFeed.nodes[].entity',
+        media: {
+          url: 'covers.allAvailable[0].url',
+          caption: 'name',
+          author: 'owners[0].username',
+          published: 'publishedOn',
+          postId: 'id',
+          postUrl: { template: '{url}', values: { url: 'url' } },
+          timeFormat: 'epoch-seconds',
+        },
+      },
+      {
+        at: 'activity.foryou.lastSeenItems[].entity',
+        media: {
+          url: 'covers.allAvailable[0].url',
+          caption: 'name',
+          author: 'owners[0].username',
+          published: 'publishedOn',
+          postId: 'id',
+          postUrl: { template: '{url}', values: { url: 'url' } },
+          timeFormat: 'epoch-seconds',
+        },
+      },
+    ],
+  },
+
+  {
     id: 'pinterest',
     name: 'Pinterest',
     hosts: ['pinterest.com', 'pinimg.com', 'pin.it'],
