@@ -69,3 +69,6 @@ recorded in `docs/decisions.md` and is not open for local reinterpretation.
 Subject in the imperative, under 72 characters. A body only for what the diff
 cannot show: a constraint, an invariant, a reason. One logical change per
 commit, and each commit passes `npm run verify` on its own.
+
+Cutting a release is a manual process with no CI behind it; [RELEASING.md](RELEASING.md)
+has the steps.
