@@ -20,7 +20,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "contrast": "node scripts/contrast.mjs",
-    "verify": "npm run typecheck && npm run lint && npm test && npm run contrast && npm run build",
+    "check:links": "node scripts/check-links.mjs",
+    "verify": "npm run typecheck && npm run lint && npm test && npm run contrast && npm run check:links && npm run build",
     "e2e": "node scripts/e2e.mjs"
   },
   "dependencies": {

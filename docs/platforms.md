@@ -144,7 +144,7 @@ Two honest notes from that run:
 
 - The PDF was missed on its first load and found on reload. Its request arrived
   while the service worker was starting, which is the documented limit in
-  [LIMITATIONS.md](../LIMITATIONS.md), not a rule problem.
+  [limitations.md](limitations.md), not a rule problem.
 - YouTube's player fetches ranged, MSE-delivered segments, which the noise
   filter drops on purpose (a byte-range request is never a whole file). The
   page still yields its images and fonts; the playable stream does not appear.
