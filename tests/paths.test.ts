@@ -41,6 +41,17 @@ describe('pluck', () => {
     expect(scope).toHaveLength(3);
     expect(read(scope as never, '^id')).toBe('one');
   });
+
+  it('fans out over an array at the root of a response', () => {
+    const scopes = pluck([{ id: 1 }, { id: 2 }], '[]');
+    expect(scopes).toHaveLength(2);
+    expect(read(scopes[1] as never, 'id')).toBe(2);
+  });
+
+  it('still descends a named field of an object', () => {
+    expect(pluck({ items: [1, 2] }, 'items[]')).toHaveLength(2);
+    expect(pluck({ items: [1, 2] }, 'items')).toHaveLength(1);
+  });
 });
 
 describe('read', () => {

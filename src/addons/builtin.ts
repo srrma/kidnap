@@ -510,8 +510,32 @@ export const BUILTIN_ADDONS: readonly AddonSpec[] = [
     id: 'imgur',
     name: 'Imgur',
     hosts: ['api.imgur.com', 'imgur.com'],
-    apiPaths: ['/3/', '/api/'],
+    /*
+     * `/3/` and `/api/` are the API Imgur has served for years; `/post/` is
+     * what its homepage asks for now, and the shape there is a bare array of
+     * posts rather than a wrapped gallery.
+     */
+    apiPaths: ['/3/', '/api/', '/post/'],
     rules: [
+      /*
+       * The homepage feed, captured live: the response is an array of posts,
+       * and each post carries its file under `cover`.
+       */
+      {
+        at: '[]',
+        media: {
+          url: 'cover.url',
+          mime: 'cover.mime_type',
+          width: 'cover.width',
+          height: 'cover.height',
+          bytes: 'cover.size',
+          group: 'id',
+          caption: 'title',
+          published: 'created_at',
+          postId: 'id',
+          postUrl: { template: 'https://imgur.com/{id}', values: { id: 'id' } },
+        },
+      },
       /*
        * The feed, which is what the site actually asks for. Each tag carries
        * the post it is showing, and the post's own `link` is the file itself.

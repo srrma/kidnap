@@ -36,6 +36,15 @@ export function pluck(root: unknown, path: string): Scope[] {
 
     for (const scope of scopes) {
       const cursor = scope[scope.length - 1];
+      /*
+       * A bare `[]` fans out over the cursor itself. That is the only way to
+       * address the elements of a response whose root is an array, which is
+       * what Imgur's post feed returns.
+       */
+      if (fansOut && key === '' && Array.isArray(cursor)) {
+        for (const element of cursor) next.push([...scope, element]);
+        continue;
+      }
       const value = isRecord(cursor) ? cursor[key] : undefined;
       if (fansOut) {
         if (!Array.isArray(value)) continue;
