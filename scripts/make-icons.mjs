@@ -4,9 +4,10 @@
  *
  *   node scripts/make-icons.mjs
  *
- * The mark is a download glyph: a stem and a head over a baseline. It is drawn
- * in normalised space, so every size is the same drawing rather than a scaled
- * one, which is what keeps the 16 pixel icon legible.
+ * The mark is a bold K, drawn in normalised space so every size is the same
+ * drawing rather than a scaled one. The K is the product's initial and the
+ * only shape that stays legible at 16 pixels; the earlier download glyph read
+ * as "some downloader", which is every extension.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -16,38 +17,19 @@ const ACCENT = [211, 32, 64];
 const BG_TOP = [40, 24, 32];
 const BG_BOTTOM = [17, 13, 18];
 
-/** Distance to a filled triangle: negative inside. */
-function triangle(px, py, points) {
-  let winding = 0;
-  let best = Infinity;
-
-  for (let i = 0; i < points.length; i += 1) {
-    const a = points[i];
-    const b = points[(i + 1) % points.length];
-    const cross = (b[0] - a[0]) * (py - a[1]) - (b[1] - a[1]) * (px - a[0]);
-    if (cross !== 0) {
-      const sign = cross > 0 ? 1 : -1;
-      if (winding === 0) winding = sign;
-      else if (sign !== winding) winding = 2;
-    }
-    best = Math.min(best, segment(px, py, a[0], a[1], b[0], b[1], 0));
-  }
-
-  return winding === 2 ? best : -best;
-}
-
-/** The glyph, in normalised coordinates from -1 to 1. */
+/**
+ * The glyph: a stem and two arms.
+ *
+ * The strokes are heavy on purpose. At 16 pixels a half width of 0.12 is two
+ * pixels, which is the thinnest a diagonal survives antialiasing; the arms
+ * stop short of the plate's edge so the mark has air around it.
+ */
 function glyph(x, y) {
-  const stem = 0.09;
-  const head = [
-    [-0.26, -0.06],
-    [0.26, -0.06],
-    [0, 0.36],
-  ];
-  const stemBar = segment(x, y, 0, -0.66, 0, -0.02, stem);
-  const arrowHead = triangle(x, y, head);
-  const baseline = segment(x, y, -0.44, 0.58, 0.44, 0.58, 0.075);
-  return Math.min(stemBar, arrowHead, baseline);
+  const weight = 0.12;
+  const stem = segment(x, y, -0.4, -0.58, -0.4, 0.58, weight);
+  const upper = segment(x, y, -0.4, 0, 0.34, -0.58, weight);
+  const lower = segment(x, y, -0.4, 0, 0.3, 0.58, weight);
+  return Math.min(stem, upper, lower);
 }
 
 function render(size) {
