@@ -139,9 +139,9 @@ export class AddonRegistry {
     const items: MediaItem[] = [];
     for (const spec of this.#byId.values()) {
       if (!claims(spec, parsed) || !spec.embedded) continue;
-      const body = cutEmbedded(text, spec.embedded);
-      if (!body) continue;
-      items.push(...runRules(spec, body, tabId, now, (value) => this.rewrite(value)));
+      for (const body of cutEmbedded(text, spec.embedded)) {
+        items.push(...runRules(spec, body, tabId, now, (value) => this.rewrite(value)));
+      }
     }
     return items;
   }
@@ -165,20 +165,36 @@ export class AddonRegistry {
 /**
  * Cuts the JSON out of a page and parses it.
  *
+ * Every occurrence is read, not only the first. Instagram renders its feed
+ * into one of several `<script type="application/json">` payloads on the same
+ * page, and a marker that is shared by all of them would otherwise stop at the
+ * first, which is a tray of stories rather than the feed.
+ *
  * A start marker with no end marker means the page is not the one the rule was
- * written against, which happens every time a site redesigns. Returning null
- * is the whole error handling: the caller skips this add-on and carries on.
+ * written against, which happens every time a site redesigns. Failing quietly
+ * is the whole error handling: the caller skips that slice and carries on.
+ *
+ * The slice count is capped because a marker can occur inside the JSON it
+ * already cut, and each of those slices fails to parse but still costs a walk.
  */
-function cutEmbedded(text: string, marker: { start: string; end: string }): unknown | null {
-  const from = text.indexOf(marker.start);
-  if (from === -1) return null;
-  const to = text.indexOf(marker.end, from + marker.start.length);
-  if (to === -1) return null;
-  try {
-    return JSON.parse(text.slice(from, to));
-  } catch {
-    return null;
+const MAX_EMBEDDED_SLICES = 50;
+
+function cutEmbedded(text: string, marker: { start: string; end: string }): unknown[] {
+  const bodies: unknown[] = [];
+  let from = text.indexOf(marker.start);
+
+  while (from !== -1 && bodies.length < MAX_EMBEDDED_SLICES) {
+    const to = text.indexOf(marker.end, from + marker.start.length);
+    if (to === -1) break;
+    try {
+      bodies.push(JSON.parse(text.slice(from, to)));
+    } catch {
+      /* this occurrence was not a whole payload */
+    }
+    from = text.indexOf(marker.start, to + marker.end.length);
   }
+
+  return bodies;
 }
 
 function runRules(

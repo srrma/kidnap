@@ -375,6 +375,27 @@ const instagramRules: RuleSpec[] = IG_MEDIA_PATHS.flatMap((path) => [
 ]);
 
 /*
+ * Instagram also server-renders its feed into the page, and captured live in
+ * December 2026 that is where the home feed arrives: the graphql calls on load
+ * carry credentials and tray data, not the timeline. The payload is a Relay
+ * envelope, and the media sits under the same `xdt_api__v1__feed...` keys the
+ * API rules already name, one fixed envelope deeper.
+ */
+const IG_RELAY = 'require[0][3][0].__bbox.require[0][3][1].__bbox.result.data';
+
+const instagramPageRules: RuleSpec[] = IG_MEDIA_PATHS.filter((path) =>
+  path.startsWith('data.'),
+).flatMap((path) => {
+  const at = `${IG_RELAY}.${path.slice('data.'.length)}`;
+  return [
+    { at: `${at}.video_versions[]`, media: igVideo },
+    { at: `${at}.image_versions2.candidates[]`, media: igImage },
+    { at: `${at}.carousel_media[].video_versions[]`, media: igChildVideo },
+    { at: `${at}.carousel_media[].image_versions2.candidates[]`, media: igChildImage },
+  ];
+});
+
+/*
  * One pin, wherever it is found. `orig` is the rendition Pinterest itself
  * serves for downloads; the 236x/474x/736x entries are what the grid shows.
  */
@@ -439,6 +460,19 @@ export const BUILTIN_ADDONS: readonly AddonSpec[] = [
     hosts: ['instagram.com', 'threads.net'],
     apiPaths: ['/api/', '/graphql', '/discover/'],
     rules: instagramRules,
+  },
+
+  {
+    /*
+     * The same site, read from the page rather than from an API response.
+     * Kept apart from the add-on above because `apiPaths` gates the embedded
+     * path too: a rule that only claims `/api/` would never see the document.
+     */
+    id: 'instagram-page',
+    name: 'Instagram (rendered page)',
+    hosts: ['instagram.com'],
+    embedded: { start: '{"require":[["ScheduledServerJS"', end: '</script>' },
+    rules: instagramPageRules,
   },
 
   {

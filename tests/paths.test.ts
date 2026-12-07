@@ -48,6 +48,17 @@ describe('pluck', () => {
     expect(read(scopes[1] as never, 'id')).toBe(2);
   });
 
+  it('indexes into arrays on the way down', () => {
+    const scopes = pluck({ a: [{ b: 'first' }, { b: 'second' }] }, 'a[1].b');
+    expect(scopes).toHaveLength(1);
+    expect(read(scopes[0] as never, '.')).toBe('second');
+  });
+
+  it('does not count an index as a level for a caret', () => {
+    const [scope] = pluck({ a: [{ b: 'first' }] }, 'a[0].b');
+    expect(read(scope as never, '^b')).toBe('first');
+  });
+
   it('still descends a named field of an object', () => {
     expect(pluck({ items: [1, 2] }, 'items[]')).toHaveLength(2);
     expect(pluck({ items: [1, 2] }, 'items')).toHaveLength(1);

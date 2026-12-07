@@ -28,30 +28,37 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export function pluck(root: unknown, path: string): Scope[] {
   let scopes: Scope[] = [[root]];
 
-  for (const segment of path.split('.')) {
-    if (segment === '') continue;
-    const fansOut = segment.endsWith('[]');
-    const key = fansOut ? segment.slice(0, -2) : segment;
+  for (const raw of path.split('.')) {
+    if (raw === '') continue;
+    const fansOut = raw.endsWith('[]');
+    const segment = parseSegment(fansOut ? raw.slice(0, -2) : raw);
+    if (!segment) return [];
     const next: Scope[] = [];
 
     for (const scope of scopes) {
-      const cursor = scope[scope.length - 1];
+      let level = scope.length - 1;
+      let cursor = scope[level];
+
+      if (segment.carets > 0) {
+        level -= segment.carets;
+        if (level < 0) continue;
+        cursor = scope[level];
+      }
+      if (segment.name !== '') cursor = child(cursor, segment.name);
+      for (const index of segment.indices) cursor = child(cursor, index);
+
       /*
-       * A bare `[]` fans out over the cursor itself. That is the only way to
-       * address the elements of a response whose root is an array, which is
-       * what Imgur's post feed returns.
+       * Indices do not add a level to the chain, exactly as they do not for a
+       * media path. `a[0].b` leaves `^` from b pointing at the element, not at
+       * the array it came from, which is what makes a rule written against one
+       * spelling read the same way in both.
        */
-      if (fansOut && key === '' && Array.isArray(cursor)) {
-        for (const element of cursor) next.push([...scope, element]);
+      if (!fansOut) {
+        next.push([...scope, cursor]);
         continue;
       }
-      const value = isRecord(cursor) ? cursor[key] : undefined;
-      if (fansOut) {
-        if (!Array.isArray(value)) continue;
-        for (const element of value) next.push([...scope, element]);
-      } else {
-        next.push([...scope, value]);
-      }
+      if (!Array.isArray(cursor)) continue;
+      for (const element of cursor) next.push([...scope, element]);
     }
 
     scopes = next;
