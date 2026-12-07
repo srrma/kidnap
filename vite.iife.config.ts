@@ -28,7 +28,7 @@ export default defineConfig({
     emptyOutDir: false,
     target: 'chrome116',
     minify: 'esbuild',
-    sourcemap: process.env.KIDNAP_RELEASE !== '1',
+    sourcemap: true,
     cssCodeSplit: false,
     lib: {
       entry: inputs[entry as keyof typeof inputs] ?? inputs.content,

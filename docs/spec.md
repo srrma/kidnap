@@ -187,16 +187,15 @@ filters, badges and primary buttons only; one accent on the primary action; the
 sheet scrim is the only blurred surface; both themes first class; every text
 pairing checked against WCAG AA by a script that reads the tokens.
 
-## 7. Versioning, packaging, distribution
+## 7. Versioning and builds
 
 - One version in `package.json`, stamped into both manifests at build time.
-- `npm run build` (Chromium) / `build:firefox`; `npm run package` zips both
-  into `artifacts/` and removes `dist/`.
-- CI runs `npm run verify`, builds Firefox, packages, checks contrast
-  separately, and enforces the page-hook budget.
-- Release: the tag must match the package version, archives are checksummed
-  (`SHA256SUMS`) and attested with build provenance, and no archive may
-  contain a source map.
+- `npm run build` (Chromium) / `build:firefox`, into `dist/`. There is no
+  packaging step and no published artifact: the extension is built by the
+  person running it, from this source.
+- `npm run verify` is the whole gate, run locally: typecheck, lint, tests,
+  contrast, links, build and the page-hook budget.
+- No CI and no store listing. A user installs it as an unpacked extension.
 
 ## 8. What it deliberately does not do
 
@@ -205,7 +204,8 @@ pairing checked against WCAG AA by a script that reads the tokens.
 - No reading of page globals or of client ids scraped from bundles (Bandcamp,
   SoundCloud stay unsupported rather than shipped fragile).
 - No Safari support. No proxying of CORS-blocked posters.
-- No live-site automation in CI; the end-to-end harness serves its own page.
+- No live-site automation in the automated gate; the end-to-end harness serves
+  its own page.
   Live-site checks are run by hand with a signed-in browser and their captures
   are never committed.
 
@@ -222,7 +222,7 @@ Every claim above is checked by one of these, all runnable locally:
 | Style/quality           | `biome check .`                                                                                                         |
 | Contrast (§6)           | `scripts/contrast.mjs` over both themes                                                                                 |
 | Build (§4, §7)          | `scripts/build.mjs` for both targets, checked for required outputs                                                      |
-| Page-hook budget        | CI step: gzipped size <= 8 KB                                                                                           |
+| Page-hook budget        | `npm run check:budget`: gzipped size <= 8 KB, run by `npm run verify`                                                   |
 | The product (§2)        | `scripts/e2e.mjs`: real Chromium, locally served media page, drives the panel and ends with a file in a download folder |
 
 The end-to-end run needs no account and no live site, so its result is

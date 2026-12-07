@@ -3,26 +3,10 @@
 Kidnap runs in Chromium browsers and in Firefox. There is no server and no
 account: the extension is the whole product.
 
-## From a release
+Kidnap is not offered as a prebuilt download or on a store. You build it from
+this repository, which is also the best way to know what you are running.
 
-Releases are published as archives for both browsers, each with a checksum and
-an attestation beside it.
-
-1. Download `kidnap-<version>-chromium.zip` or `kidnap-<version>-firefox.zip`
-   from the releases page.
-2. Check it before loading it:
-
-   ```bash
-   shasum -a 256 -c SHA256SUMS
-   gh attestation verify kidnap-<version>-chromium.zip --repo srrma/kidnap
-   ```
-
-   The attestation names the commit and the workflow run that built the
-   archive, so verifying it needs no trust in the person who published it.
-
-3. Unzip it somewhere you will keep it.
-
-## From source
+## Build it
 
 Requirements: Node 22 or newer.
 
@@ -33,13 +17,13 @@ npm install
 npm run build
 ```
 
-The build writes to `dist/`.
+The build writes to `dist/`. `npm run build:firefox` writes the Firefox build to
+the same directory, from the same source plus a manifest overlay.
 
 ## Load it
 
 **Chromium (Chrome, Edge, Brave, Arc...).** Open `chrome://extensions`, turn on
-Developer mode, choose **Load unpacked**, and select the `dist/` directory (or
-the unzipped release).
+Developer mode, choose **Load unpacked**, and select the `dist/` directory.
 
 **Firefox.** Open `about:debugging#/runtime/this-firefox`, choose **Load
 Temporary Add-on**, and pick `dist/manifest.json`.

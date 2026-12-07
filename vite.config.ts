@@ -15,9 +15,9 @@ export default defineConfig({
     emptyOutDir: true,
     target: 'chrome116',
     minify: 'esbuild',
-    // A published package is several megabytes with maps and a fraction of that
-    // without. The extra weight buys a downloader nothing.
-    sourcemap: process.env.KIDNAP_RELEASE !== '1',
+    // Source maps stay on: this is built by the person running it, and a
+    // downloader debugging a detector is the only consumer of the output.
+    sourcemap: true,
     // Vite's polyfill touches document and window at module scope, which a
     // service worker does not have. Chrome 116 supports modulepreload natively,
     // so there is nothing to polyfill.

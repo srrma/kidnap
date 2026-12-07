@@ -12,7 +12,7 @@
   <img alt="Manifest V3" src="https://img.shields.io/badge/Manifest-V3-purple" />
 </p>
 
-<img src="docs/images/panel.png" width="720" alt="The Kidnap panel listing detected media" />
+<img src="docs/images/panel.png" width="360" alt="The Kidnap panel listing detected media" />
 
 Kidnap is a browser extension for Chromium and Firefox. It collects the
 images, video, audio, streams, documents, fonts and torrent pointers a page has
@@ -65,7 +65,7 @@ Then load `dist/` as an unpacked extension in Chromium (`chrome://extensions`,
 Developer mode, **Load unpacked**), or `dist/manifest.json` as a temporary
 add-on in Firefox (`about:debugging#/runtime/this-firefox`).
 
-The full guide, including releases and permissions, is in
+The full guide, including permissions and the Firefox notes, is in
 [Installation](docs/installation.md).
 
 ## Documentation
@@ -83,9 +83,9 @@ The full guide, including releases and permissions, is in
 
 ## Screenshots
 
-| Dark                                                                  | Preview sheet                                                             | Narrow panel                                                              |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| <img src="docs/images/panel-dark.png" width="320" alt="Dark theme" /> | <img src="docs/images/panel-sheet.png" width="320" alt="Preview sheet" /> | <img src="docs/images/panel-narrow.png" width="200" alt="Narrow panel" /> |
+| Light                                                             | Dark                                                                  | Preview sheet                                                             | Settings                                                                      | Narrow                                                                    |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| <img src="docs/images/panel.png" width="180" alt="Light theme" /> | <img src="docs/images/panel-dark.png" width="180" alt="Dark theme" /> | <img src="docs/images/panel-sheet.png" width="180" alt="Preview sheet" /> | <img src="docs/images/panel-settings.png" width="180" alt="Settings sheet" /> | <img src="docs/images/panel-narrow.png" width="140" alt="Narrow panel" /> |
 
 ## What it will not do
 
