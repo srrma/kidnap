@@ -114,6 +114,42 @@ the API one for the same `apiPaths` reason as Instagram.
   page, and both markers still match. A family page yielded 18 fonts, matching
   the `matched_font_count` its own payload declares.
 
+## The built extension, in a real browser
+
+The captures above prove the rules, not the product. The rebuilt extension was
+also loaded into a signed-in Chrome and left running on each site, and what it
+stored was read back from its own service worker. Second check, same day.
+
+| Target              | Items stored | From add-ons | What the add-on rows carried              |
+| ------------------- | ------------ | ------------ | ----------------------------------------- |
+| X                   | 116          | 47           | author, group, permalink, stream variants |
+| Instagram           | 64           | 22           | author, post permalink                    |
+| TikTok              | ~80          | ~50          | author, caption, permalink                |
+| Imgur               | 116          | 60           | caption, permalink                        |
+| Pinterest           | 180          | 24           | author, pin permalink                     |
+| Behance             | 364          | 24           | author, gallery permalink                 |
+| Bluesky             | 39           | 25           | author, post permalink                    |
+| Adobe Fonts         | 27           | 18           | font name, designer, mime                 |
+| Wikipedia (generic) | 208          | --           | images, documents, audio, video           |
+| MDN (generic)       | 23           | --           | images, video, fonts, a document          |
+| A direct `.mp4`     | 1            | --           | video, mime, name                         |
+| A PDF               | 1            | --           | document, mime, name                      |
+| YouTube (generic)   | 5            | --           | images and a font only                    |
+
+The panel itself was driven live on the X tab: 113 consolidated rows across the
+filters, and a video row's preview offered five renditions, the highest-bitrate
+first.
+
+Two honest notes from that run:
+
+- The PDF was missed on its first load and found on reload. Its request arrived
+  while the service worker was starting, which is the documented limit in
+  [LIMITATIONS.md](../LIMITATIONS.md), not a rule problem.
+- YouTube's player fetches ranged, MSE-delivered segments, which the noise
+  filter drops on purpose (a byte-range request is never a whole file). The
+  page still yields its images and fonts; the playable stream does not appear.
+  That is the `blob:`/MediaSource limit stated in the same file.
+
 ## Known gaps
 
 - Signed-out surfaces and locale-specific hosts (`id.pinterest.com` was the one
