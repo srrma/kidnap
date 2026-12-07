@@ -12,8 +12,6 @@
   <img alt="Manifest V3" src="https://img.shields.io/badge/Manifest-V3-purple" />
 </p>
 
-<img src="docs/images/panel.png" width="360" alt="The Kidnap panel listing detected media" />
-
 Kidnap is a browser extension for Chromium and Firefox. It collects the
 images, video, audio, streams, documents, fonts and torrent pointers a page has
 already loaded and puts them in one list you can filter, preview and save.
